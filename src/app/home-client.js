@@ -12,8 +12,8 @@ const coreStack = ['Next.js', 'React', 'PostgreSQL'];
 
 // Contact + social. Swap these in when the real profile URLs arrive.
 const CONTACT_EMAIL = 'buildarycz@gmail.com';
-const LINKEDIN_URL = '#';
-const INSTAGRAM_URL = '#';
+const LINKEDIN_URL = 'https://www.linkedin.com/in/jakub-knotte';
+const INSTAGRAM_URL = 'https://www.instagram.com/buildarycz/';
 
 const skillGroups = [
   { label: 'Frontend', items: ['Next.js', 'React', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'Framer Motion'] },
