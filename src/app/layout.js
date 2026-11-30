@@ -52,7 +52,7 @@ const jsonLd = {
   name: 'Buildary',
   url: siteUrl,
   image: `${siteUrl}/og.jpg`,
-  email: 'jakubknotte17@gmail.com',
+  email: 'buildarycz@gmail.com',
   founder: { '@type': 'Person', name: 'Jakub Knotte' },
   areaServed: { '@type': 'Country', name: 'Česká republika' },
   address: { '@type': 'PostalAddress', addressCountry: 'CZ' },

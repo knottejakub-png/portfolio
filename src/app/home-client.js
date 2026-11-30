@@ -2,13 +2,18 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { motion, useInView, AnimatePresence, useScroll, useSpring, useMotionValue, useTransform } from 'framer-motion';
-import { ArrowUpRight, Mail, ChevronDown, X, Menu } from 'lucide-react';
+import { ArrowUpRight, Mail, ChevronDown, X, Menu, Linkedin, Instagram } from 'lucide-react';
 import { ParticleBackground } from './shared';
 import { RentalDemo, HubDemo } from './demos';
 import ContactForm from './contact-form';
 import { LangProvider, useLang } from './i18n';
 
 const coreStack = ['Next.js', 'React', 'PostgreSQL'];
+
+// Contact + social. Swap these in when the real profile URLs arrive.
+const CONTACT_EMAIL = 'buildarycz@gmail.com';
+const LINKEDIN_URL = '#';
+const INSTAGRAM_URL = '#';
 
 const skillGroups = [
   { label: 'Frontend', items: ['Next.js', 'React', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'Framer Motion'] },
@@ -1085,12 +1090,32 @@ function Footer() {
           </span>
           <span className="text-xs text-[rgba(255,255,255,0.35)]">
             {t.footer.operator}: Jakub Knotte ·{' '}
-            <a href="mailto:jakubknotte17@gmail.com" className="hover:text-white transition-colors">
-              jakubknotte17@gmail.com
+            <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-white transition-colors">
+              {CONTACT_EMAIL}
             </a>
           </span>
         </div>
         <div className="flex items-center gap-4 text-xs text-[rgba(255,255,255,0.35)]">
+          <div className="flex items-center gap-3">
+            <a
+              href={LINKEDIN_URL}
+              aria-label="LinkedIn"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white transition-colors"
+            >
+              <Linkedin className="w-4 h-4" />
+            </a>
+            <a
+              href={INSTAGRAM_URL}
+              aria-label="Instagram"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white transition-colors"
+            >
+              <Instagram className="w-4 h-4" />
+            </a>
+          </div>
           <a href="/privacy" className="hover:text-white transition-colors">
             {t.footer.privacy}
           </a>

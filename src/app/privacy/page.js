@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { ParticleBackground } from '../shared';
 
-const CONTACT = 'jakubknotte17@gmail.com';
+const CONTACT = 'buildarycz@gmail.com';
 
 const content = {
   en: {
