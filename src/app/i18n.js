@@ -95,6 +95,7 @@ const en = {
   contactForm: {
     name: 'Your name',
     email: 'Your email',
+    phone: 'Phone (optional)',
     message: "Tell us what you'd like to build…",
     send: 'Send message',
     sending: 'Sending…',
@@ -235,6 +236,7 @@ const cs = {
   contactForm: {
     name: 'Vaše jméno',
     email: 'Váš e-mail',
+    phone: 'Telefon (nepovinné)',
     message: 'Napište, co byste chtěli postavit…',
     send: 'Odeslat zprávu',
     sending: 'Odesílám…',

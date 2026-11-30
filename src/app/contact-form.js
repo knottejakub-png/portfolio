@@ -15,6 +15,7 @@ export default function ContactForm() {
   const tf = t.contactForm;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error
   const [botField, setBotField] = useState('');
@@ -41,6 +42,7 @@ export default function ContactForm() {
         type: 'Contact message',
         name: name.trim(),
         email: email.trim(),
+        phone: phone.trim() || null,
         message: message.trim(),
         features: [],
         wantsCall: false,
@@ -63,7 +65,7 @@ export default function ContactForm() {
           type: `Contact — ${name.trim()}`,
           features: message.trim(),
           reply_email: email.trim(),
-          phone: '—',
+          phone: phone.trim() || '—',
           wants_call: 'No',
           time: new Date().toLocaleString('en-GB'),
         },
@@ -114,6 +116,14 @@ export default function ContactForm() {
           className={inputClass}
         />
       </div>
+      <input
+        type="tel"
+        value={phone}
+        onChange={e => setPhone(e.target.value)}
+        placeholder={tf.phone}
+        autoComplete="tel"
+        className={inputClass}
+      />
       <textarea
         value={message}
         onChange={e => setMessage(e.target.value)}
