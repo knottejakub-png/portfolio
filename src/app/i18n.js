@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 
 const en = {
   nav: { projects: 'Projects', about: 'About', skills: 'Skills', build: 'Build', contact: 'Contact us', contactShort: 'Contact', startProject: 'Start your project' },
@@ -282,30 +282,21 @@ const cs = {
 };
 
 const translations = { en, cs };
-const LangContext = createContext({ lang: 'en', setLang: () => {}, t: en });
+const LangContext = createContext({ lang: 'cs', t: cs });
 
-export function LangProvider({ children }) {
-  const [lang, setLang] = useState('en');
-
+// Language is fixed per route: Czech on "/", English on "/en". The server
+// renders the correct language so Google can index both versions, and the
+// navbar toggle switches language by navigating between the two URLs instead
+// of flipping client-side state that search engines never see.
+export function LangProvider({ children, lang = 'cs' }) {
   useEffect(() => {
-    let initial = 'en';
     try {
-      const saved = localStorage.getItem('lang');
-      if (saved === 'cs' || saved === 'en') initial = saved;
-      else if (navigator.language && navigator.language.toLowerCase().startsWith('cs')) initial = 'cs';
+      document.documentElement.lang = lang;
     } catch {}
-    setLang(initial);
-  }, []);
-
-  const change = l => {
-    setLang(l);
-    try {
-      localStorage.setItem('lang', l);
-    } catch {}
-  };
+  }, [lang]);
 
   return (
-    <LangContext.Provider value={{ lang, setLang: change, t: translations[lang] }}>
+    <LangContext.Provider value={{ lang, t: translations[lang] }}>
       {children}
     </LangContext.Provider>
   );

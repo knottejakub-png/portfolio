@@ -1,8 +1,8 @@
 'use client';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { ParticleBackground } from '../shared';
-import { LangProvider, useLang } from '../i18n';
 
 const CONTACT = 'jakubknotte17@gmail.com';
 
@@ -134,7 +134,7 @@ const content = {
 };
 
 function PrivacyInner() {
-  const { lang, setLang } = useLang();
+  const [lang, setLang] = useState('cs');
   const c = content[lang] || content.en;
 
   return (
@@ -210,9 +210,5 @@ function PrivacyInner() {
 }
 
 export default function PrivacyPage() {
-  return (
-    <LangProvider>
-      <PrivacyInner />
-    </LangProvider>
-  );
+  return <PrivacyInner />;
 }
