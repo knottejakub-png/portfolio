@@ -16,6 +16,7 @@ export default function ContactForm() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [source, setSource] = useState('');
   const [message, setMessage] = useState('');
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error
   const [botField, setBotField] = useState('');
@@ -43,6 +44,7 @@ export default function ContactForm() {
         name: name.trim(),
         email: email.trim(),
         phone: phone.trim() || null,
+        source: source || null,
         message: message.trim(),
         features: [],
         wantsCall: false,
@@ -63,7 +65,7 @@ export default function ContactForm() {
         EMAILJS_TEMPLATE_ID,
         {
           type: `Contact — ${name.trim()}`,
-          features: message.trim(),
+          features: message.trim() + (source ? `\n\nZdroj / Source: ${source}` : ''),
           reply_email: email.trim(),
           phone: phone.trim() || '—',
           wants_call: 'No',
@@ -124,6 +126,23 @@ export default function ContactForm() {
         autoComplete="tel"
         className={inputClass}
       />
+      <select
+        value={source}
+        onChange={e => setSource(e.target.value)}
+        aria-label={tf.source}
+        className={`${inputClass} appearance-none cursor-pointer bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22rgba(255,255,255,0.4)%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E')] bg-[length:18px] bg-[right_14px_center] bg-no-repeat pr-10 ${
+          source ? 'text-white' : 'text-[rgba(255,255,255,0.35)]'
+        }`}
+      >
+        <option value="" className="bg-[#111] text-[rgba(255,255,255,0.5)]">
+          {tf.source}
+        </option>
+        {tf.sourceOptions.map(o => (
+          <option key={o} value={o} className="bg-[#111] text-white">
+            {o}
+          </option>
+        ))}
+      </select>
       <textarea
         value={message}
         onChange={e => setMessage(e.target.value)}
