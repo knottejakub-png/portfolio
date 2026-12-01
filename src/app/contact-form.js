@@ -153,9 +153,9 @@ export default function ContactForm() {
       <button
         type="submit"
         disabled={!ready || status === 'sending'}
-        className={`inline-flex items-center gap-3 text-xs tracking-[0.2em] uppercase px-8 py-3.5 rounded-full font-medium transition-all duration-300 ${
+        className={`inline-flex items-center gap-3 text-[0.95rem] px-6 py-3.5 rounded-lg font-semibold transition-colors duration-200 ${
           ready && status !== 'sending'
-            ? 'text-[#06101F] bg-[#4DA3FF] hover:scale-[1.03] shadow-[0_0_25px_-4px_rgba(77,163,255,0.6)]'
+            ? 'text-[#06101F] bg-[#4DA3FF] hover:bg-[#6BB4FF]'
             : 'text-[rgba(255,255,255,0.4)] bg-[rgba(255,255,255,0.06)] cursor-not-allowed'
         }`}
       >
