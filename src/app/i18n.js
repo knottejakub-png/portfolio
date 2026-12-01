@@ -2,7 +2,7 @@
 import { createContext, useContext, useEffect } from 'react';
 
 const en = {
-  nav: { projects: 'Projects', about: 'About', skills: 'Skills', build: 'Build', contact: 'Contact us', contactShort: 'Contact', startProject: 'Start your project' },
+  nav: { services: 'Services', projects: 'Projects', about: 'About', skills: 'Skills', build: 'Build', contact: 'Contact us', contactShort: 'Contact', startProject: 'Start your project' },
   hero: {
     eyebrow: 'Buildary — Digital product studio',
     h1a: 'We build apps',
@@ -16,6 +16,9 @@ const en = {
     ],
     sub: 'A website, app or custom system. We design, build and deploy it for you. From first idea to a product that actually works.',
     cta: 'Free consultation',
+    tags: ['Internal systems', 'Booking', 'Dashboards', 'Websites', 'Mobile apps'],
+    demoLabel: 'Live demo',
+    demoHint: 'An app we built. Click around, it works.',
     viewWork: 'View Work',
     getInTouch: 'Get in touch →',
   },
@@ -145,7 +148,7 @@ const en = {
 };
 
 const cs = {
-  nav: { projects: 'Projekty', about: 'O nás', skills: 'Technologie', build: 'Sestavit', contact: 'Napište nám', contactShort: 'Kontakt', startProject: 'Začít projekt' },
+  nav: { services: 'Služby', projects: 'Projekty', about: 'O nás', skills: 'Technologie', build: 'Sestavit', contact: 'Napište nám', contactShort: 'Kontakt', startProject: 'Začít projekt' },
   hero: {
     eyebrow: 'Buildary — Digitální produktové studio',
     h1a: 'Stavíme aplikace',
@@ -159,6 +162,9 @@ const cs = {
     ],
     sub: 'Web, aplikace nebo systém na míru. Navrhneme, postavíme a nasadíme to za vás. Od prvního nápadu po funkční produkt, který reálně používáte.',
     cta: 'Nezávazná konzultace',
+    tags: ['Interní systémy', 'Rezervace', 'Dashboardy', 'Weby', 'Aplikace do mobilu'],
+    demoLabel: 'Živá ukázka',
+    demoHint: 'Aplikace, kterou jsme postavili. Proklikejte si ji, funguje.',
     viewWork: 'Naše práce',
     getInTouch: 'Napsat nám →',
   },

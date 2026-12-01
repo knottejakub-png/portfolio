@@ -1,682 +1,405 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { motion, useInView, AnimatePresence, useScroll, useSpring, useMotionValue, useTransform } from 'framer-motion';
-import { ArrowUpRight, Mail, ChevronDown, X, Menu, Linkedin, Instagram } from 'lucide-react';
-import { ParticleBackground } from './shared';
+import { motion, useInView, AnimatePresence, useScroll, useSpring } from 'framer-motion';
+import { ArrowUpRight, ArrowRight, X, Menu, Linkedin, Instagram, MousePointerClick } from 'lucide-react';
 import { RentalDemo, HubDemo } from './demos';
 import ContactForm from './contact-form';
 import { LangProvider, useLang } from './i18n';
 
-const coreStack = ['Next.js', 'React', 'PostgreSQL'];
-
-// Contact + social. Swap these in when the real profile URLs arrive.
 const CONTACT_EMAIL = 'buildarycz@gmail.com';
 const LINKEDIN_URL = 'https://www.linkedin.com/in/jakub-knotte';
 const INSTAGRAM_URL = 'https://www.instagram.com/buildarycz/';
 
-const skillGroups = [
-  { label: 'Frontend', items: ['Next.js', 'React', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'Framer Motion'] },
-  { label: 'Backend & data', items: ['Node.js', 'PostgreSQL', 'REST API', 'Firebase'] },
-  { label: 'Tooling & delivery', items: ['Git', 'Vercel', 'Cloud Deploy', 'PWA'] },
-];
+const ACCENT = '#4DA3FF';
+const WRAP = 'max-w-6xl mx-auto px-6 md:px-10';
 
-const projects = [
-  {
-    id: '01',
-    name: 'Rental Property Manager',
-    category: 'Full-Stack Web App',
-    description: 'A comprehensive management platform for short-term rental properties. Built for a private client — handles reservations, guest communication, cleaning schedules, invoicing, and reporting across multiple properties.',
-    tech: ['Next.js 14', 'PostgreSQL', 'Tailwind CSS', 'PWA', 'REST API'],
-    status: 'Live',
-    preview: 'rental',
-  },
-  {
-    id: '02',
-    name: 'Enterprise Admin Platform',
-    category: 'Internal Business Tool',
-    description: 'An internal web application built for a technology company. Covers task management, order tracking, team communication, market data dashboards, and role-based access control for multiple user levels.',
-    tech: ['Next.js 14', 'TypeScript', 'Tailwind CSS', 'PostgreSQL', 'Cloud Deploy'],
-    status: 'Live',
-    preview: 'hub',
-  },
-];
+// i18n eyebrows carry old section numbering ("001 / Co stavíme"); show the label only.
+const label = s => s.replace(/^\s*\d*\s*\/\s*/, '');
 
-const phrases = [
-  { prefix: 'Web', suffix: 'developer.' },
-  { prefix: 'Web', suffix: 'builder.' },
-  { prefix: 'App', suffix: 'builder.' },
-  { prefix: 'Web app', suffix: 'developer.' },
-];
+/* ───────────────────────── building blocks ───────────────────────── */
 
-
-function Spotlight() {
+function Reveal({ children, delay = 0, className = '' }) {
   const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: '-60px' });
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 22 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function Eyebrow({ children }) {
+  return (
+    <div className="flex items-center gap-3 text-[0.72rem] font-medium tracking-[0.22em] uppercase text-[#4DA3FF] mb-5">
+      <span className="h-px w-8 bg-[#4DA3FF]" />
+      {children}
+    </div>
+  );
+}
+
+function Heading({ a, b, className = '' }) {
+  return (
+    <h2 className={`font-display font-medium tracking-tight leading-[1.08] text-3xl sm:text-4xl md:text-5xl text-white ${className}`}>
+      {a} <span className="text-[#4DA3FF]">{b}</span>
+    </h2>
+  );
+}
+
+// The same mark as on the social profiles: blue tile, dark B, small corner square.
+function LogoMark({ size = 30 }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="relative inline-flex items-center justify-center rounded-[28%] bg-[#4DA3FF] font-display font-bold text-[#070B14] shrink-0"
+      style={{ width: size, height: size, fontSize: size * 0.62, lineHeight: 1 }}
+    >
+      B
+      <span
+        className="absolute rounded-[22%] bg-[#070B14] border-[#4DA3FF]"
+        style={{ width: size * 0.3, height: size * 0.3, right: -size * 0.07, bottom: -size * 0.07, borderWidth: Math.max(1.5, size * 0.06) }}
+      />
+    </span>
+  );
+}
+
+function PrimaryButton({ href, children, className = '' }) {
+  return (
+    <a
+      href={href}
+      className={`group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#4DA3FF] px-7 py-3.5 text-sm font-semibold text-[#06101F] shadow-[0_8px_30px_-8px_rgba(77,163,255,0.7)] transition-transform duration-300 hover:-translate-y-0.5 ${className}`}
+    >
+      {children}
+      <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+    </a>
+  );
+}
+
+// The demos are laid out for ~620px. In a narrower desktop column render them at
+// that width and scale the whole thing down, so nothing inside overlaps or clips.
+// On phones they use their own stacked layout instead.
+function FitDemo({ children, natural = 620 }) {
+  const ref = useRef(null);
+  const [w, setW] = useState(0);
   useEffect(() => {
-    const move = e => {
-      const el = ref.current;
-      if (!el) return;
-      el.style.background = `radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(74,144,217,0.07), transparent 70%)`;
-    };
-    window.addEventListener('pointermove', move);
-    return () => window.removeEventListener('pointermove', move);
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([e]) => setW(e.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
   }, []);
-  return <div ref={ref} className="fixed inset-0 z-0 pointer-events-none" />;
+  const scaled = w >= 440 && w < natural;
+  return (
+    <div ref={ref} className="w-full min-w-0 overflow-hidden">
+      <div style={scaled ? { width: natural, zoom: w / natural } : undefined}>{children}</div>
+    </div>
+  );
 }
 
 function ScrollProgress() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.2 });
-  return (
-    <motion.div
-      style={{ scaleX }}
-      className="fixed top-0 left-0 right-0 h-[2px] bg-[#4a90d9] origin-left z-50"
-    />
-  );
+  return <motion.div style={{ scaleX }} className="fixed top-0 left-0 right-0 h-[2px] bg-[#4DA3FF] origin-left z-50" />;
 }
 
-function Aurora() {
-  return (
-    <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-      <motion.div
-        className="absolute rounded-full"
-        style={{
-          width: 600,
-          height: 600,
-          left: '-10%',
-          top: '-15%',
-          background: 'radial-gradient(circle, rgba(74,144,217,0.16), transparent 70%)',
-        }}
-        animate={{ x: ['-5%', '20%', '-5%'], y: ['0%', '12%', '0%'] }}
-        transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.div
-        className="absolute rounded-full"
-        style={{
-          width: 500,
-          height: 500,
-          right: '-10%',
-          bottom: '-10%',
-          background: 'radial-gradient(circle, rgba(74,144,217,0.12), transparent 70%)',
-        }}
-        animate={{ x: ['5%', '-15%', '5%'], y: ['0%', '-10%', '0%'] }}
-        transition={{ duration: 24, repeat: Infinity, ease: 'easeInOut' }}
-      />
-    </div>
-  );
-}
-
-function FadeIn({ children, delay = 0, className = '' }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-80px' });
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.8, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-// scroll-craft device: left-to-right clip wipe reveal for headings
-function Wipe({ children, delay = 0, className = '' }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-80px' });
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ clipPath: 'inset(0 100% 0 0)', opacity: 0 }}
-      animate={inView ? { clipPath: 'inset(0 0% 0 0)', opacity: 1 } : {}}
-      transition={{ duration: 0.95, delay, ease: [0.23, 1, 0.32, 1] }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
+/* ───────────────────────── navbar ───────────────────────── */
 
 function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const { lang, t } = useLang();
+
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', onScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   const links = [
+    { href: '#services', label: t.nav.services },
     { href: '#projects', label: t.nav.projects },
     { href: '#about', label: t.nav.about },
-    { href: '#skills', label: t.nav.skills },
   ];
 
-  const LangToggle = ({ className = '' }) => (
-    <div className={`flex items-center gap-0.5 border border-[rgba(255,255,255,0.14)] rounded-full p-0.5 ${className}`}>
+  const LangToggle = () => (
+    <div className="flex items-center gap-0.5 rounded-full border border-[rgba(148,180,230,0.2)] p-0.5">
       {[
-        { l: 'cs', href: '/', label: 'CZ' },
-        { l: 'en', href: '/en', label: 'EN' },
-      ].map(({ l, href, label }) => (
+        { l: 'cs', href: '/', text: 'CZ' },
+        { l: 'en', href: '/en', text: 'EN' },
+      ].map(({ l, href, text }) => (
         <Link
           key={l}
           href={href}
           hrefLang={l}
           aria-label={l === 'cs' ? 'Čeština' : 'English'}
-          className={`px-2.5 py-1 rounded-full text-[11px] tracking-[0.1em] uppercase transition-colors duration-300 ${
-            lang === l ? 'bg-[#4a90d9] text-white' : 'text-[rgba(255,255,255,0.5)] hover:text-white'
+          className={`px-2.5 py-1 rounded-full text-[11px] font-medium tracking-wider transition-colors ${
+            lang === l ? 'bg-[#4DA3FF] text-[#06101F]' : 'text-[rgba(234,240,251,0.6)] hover:text-white'
           }`}
         >
-          {label}
+          {text}
         </Link>
       ))}
     </div>
   );
 
   return (
-    <motion.nav
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.3, duration: 0.8 }}
-      className={`fixed top-0 left-0 right-0 z-40 px-6 md:px-10 py-4 flex justify-between items-center transition-all duration-500 ${
-        scrolled || open
-          ? 'bg-[rgba(8,8,8,0.85)] backdrop-blur-md border-b border-[rgba(74,144,217,0.12)]'
-          : 'bg-[rgba(8,8,8,0.4)] backdrop-blur-sm'
+    <header
+      className={`fixed top-0 inset-x-0 z-40 transition-colors duration-300 ${
+        scrolled || open ? 'bg-[rgba(7,11,20,0.88)] backdrop-blur-md border-b border-[rgba(148,180,230,0.1)]' : 'border-b border-transparent'
       }`}
     >
-      <a href="/" translate="no" className="notranslate text-base md:text-lg tracking-[0.22em] uppercase text-white font-semibold">
-        Build<span className="text-[#4a90d9]">ary</span>
-      </a>
+      <div className={`${WRAP} h-[68px] flex items-center justify-between`}>
+        <a href={lang === 'en' ? '/en' : '/'} translate="no" className="notranslate flex items-center gap-2.5">
+          <LogoMark size={28} />
+          <span className="font-display font-semibold tracking-[0.14em] text-white text-[0.95rem]">
+            BUILD<span className="text-[#4DA3FF]">ARY</span>
+          </span>
+        </a>
 
-      {/* Desktop menu */}
-      <div className="hidden md:flex items-center gap-7">
-        {links.map(link => (
-          <a key={link.href} href={link.href} className="nav-link">
-            {link.label}
+        <nav className="hidden md:flex items-center gap-8">
+          {links.map(l => (
+            <a key={l.href} href={l.href} className="text-sm text-[rgba(234,240,251,0.72)] hover:text-white transition-colors">
+              {l.label}
+            </a>
+          ))}
+          <LangToggle />
+          <a
+            href="#contact"
+            className="rounded-full bg-[#4DA3FF] px-5 py-2 text-sm font-semibold text-[#06101F] transition-transform duration-300 hover:-translate-y-0.5"
+          >
+            {t.nav.contact}
           </a>
-        ))}
-        <LangToggle />
-        <a
-          href="#contact"
-          className="inline-flex items-center gap-2 text-xs tracking-[0.2em] uppercase text-white bg-[#4a90d9] px-4 py-2 rounded-full hover:scale-105 transition-transform duration-300 shadow-[0_0_20px_-4px_rgba(74,144,217,0.7)]"
-        >
-          {t.nav.contact}
-        </a>
+        </nav>
+
+        <div className="flex md:hidden items-center gap-3">
+          <LangToggle />
+          <button onClick={() => setOpen(o => !o)} aria-label="Menu" aria-expanded={open} className="p-2 -mr-2 text-white">
+            {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
       </div>
 
-      {/* Mobile controls */}
-      <div className="flex md:hidden items-center gap-3">
-        <LangToggle />
-        <a
-          href="#contact"
-          onClick={() => setOpen(false)}
-          className="inline-flex items-center text-[11px] tracking-[0.15em] uppercase text-white bg-[#4a90d9] px-3.5 py-2 rounded-full shadow-[0_0_20px_-4px_rgba(74,144,217,0.7)]"
-        >
-          {t.nav.contactShort}
-        </a>
-        <button
-          onClick={() => setOpen(o => !o)}
-          aria-label="Toggle menu"
-          className="p-1.5 text-white"
-        >
-          {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
-      </div>
-
-      {/* Mobile dropdown */}
       <AnimatePresence>
         {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
+          <motion.nav
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute top-full left-0 right-0 md:hidden bg-[rgba(8,8,8,0.97)] backdrop-blur-md border-b border-[rgba(74,144,217,0.12)] px-6 py-6 flex flex-col gap-5"
+            className="md:hidden overflow-hidden border-t border-[rgba(148,180,230,0.1)]"
           >
-            {links.map(link => (
+            <div className="px-6 py-5 flex flex-col gap-1">
+              {links.map(l => (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  className="py-3 text-lg font-display text-white border-b border-[rgba(148,180,230,0.08)]"
+                >
+                  {l.label}
+                </a>
+              ))}
               <a
-                key={link.href}
-                href={link.href}
+                href="#contact"
                 onClick={() => setOpen(false)}
-                className="nav-link text-sm"
+                className="mt-4 rounded-full bg-[#4DA3FF] px-6 py-3.5 text-center text-sm font-semibold text-[#06101F]"
               >
-                {link.label}
+                {t.hero.cta}
               </a>
-            ))}
-            <a
-              href="#contact"
-              onClick={() => setOpen(false)}
-              className="inline-flex w-fit items-center gap-2 text-xs tracking-[0.2em] uppercase text-[#4a90d9] border border-[rgba(74,144,217,0.5)] px-5 py-2.5 rounded-full"
-            >
-              {t.nav.startProject}
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
-          </motion.div>
+            </div>
+          </motion.nav>
         )}
       </AnimatePresence>
-    </motion.nav>
+    </header>
   );
 }
 
-function HeroMockup() {
-  const rx = useMotionValue(8);
-  const ry = useMotionValue(-16);
-  const srx = useSpring(rx, { stiffness: 70, damping: 18 });
-  const sry = useSpring(ry, { stiffness: 70, damping: 18 });
-
-  useEffect(() => {
-    const onMove = e => {
-      const px = e.clientX / window.innerWidth;
-      const py = e.clientY / window.innerHeight;
-      ry.set(-16 + (px - 0.5) * 28);
-      rx.set(8 - (py - 0.5) * 22);
-    };
-    window.addEventListener('pointermove', onMove);
-    return () => window.removeEventListener('pointermove', onMove);
-  }, [rx, ry]);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ delay: 0.6, duration: 1, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className="block w-full max-w-sm mx-auto lg:max-w-none mt-8 lg:mt-0 [perspective:1400px]"
-    >
-      <motion.div style={{ rotateX: srx, rotateY: sry }} className="[transform-style:preserve-3d]">
-        <motion.div
-          animate={{ y: [0, -14, 0] }}
-          transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-          className="rounded-xl border border-[rgba(255,255,255,0.1)] bg-[#0c0c0c] overflow-hidden shadow-[0_40px_90px_-20px_rgba(74,144,217,0.3)]"
-        >
-        <div className="flex items-center gap-2 px-4 py-3 border-b border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.02)]">
-          <span className="w-2.5 h-2.5 rounded-full bg-[rgba(255,255,255,0.3)]" />
-          <span className="w-2.5 h-2.5 rounded-full bg-[rgba(255,255,255,0.3)]" />
-          <span className="w-2.5 h-2.5 rounded-full bg-[rgba(255,255,255,0.3)]" />
-          <div className="ml-3 h-4 w-40 rounded-full bg-[rgba(255,255,255,0.05)]" />
-        </div>
-        <div className="flex">
-          <div className="w-24 shrink-0 border-r border-[rgba(255,255,255,0.06)] p-3 space-y-3">
-            <div className="h-4 w-14 rounded bg-[rgba(74,144,217,0.4)] mb-4" />
-            {[0, 1, 2, 3, 4].map(i => (
-              <div key={i} className="h-2.5 rounded bg-[rgba(255,255,255,0.08)]" style={{ width: `${60 + (i % 3) * 15}%` }} />
-            ))}
-          </div>
-          <div className="flex-1 p-4 space-y-4">
-            <div className="flex justify-between items-center">
-              <div className="h-3 w-24 rounded bg-[rgba(255,255,255,0.12)]" />
-              <div className="h-7 w-20 rounded-md bg-[#4a90d9]" />
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {[0, 1, 2].map(i => (
-                <div key={i} className="rounded-lg border border-[rgba(255,255,255,0.06)] p-2.5 space-y-2">
-                  <div className="h-2 w-2/3 rounded bg-[rgba(255,255,255,0.08)]" />
-                  <div className="h-4 w-1/2 rounded bg-[rgba(74,144,217,0.5)]" />
-                </div>
-              ))}
-            </div>
-            <div className="rounded-lg border border-[rgba(255,255,255,0.06)] p-3">
-              <div className="flex items-end gap-1.5 h-24">
-                {[40, 65, 50, 80, 60, 75, 90, 55, 70].map((h, i) => (
-                  <div key={i} className="flex-1 rounded-t bg-[rgba(74,144,217,0.55)]" style={{ height: `${h}%` }} />
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-        </motion.div>
-      </motion.div>
-    </motion.div>
-  );
-}
+/* ───────────────────────── hero ───────────────────────── */
 
 function Hero() {
   const { t } = useLang();
-  const phrases = t.hero.phrases;
-  const [phraseIndex, setPhraseIndex] = useState(0);
-  const heroRef = useRef(null);
-  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], [0, 140]);
-  const opacity = useTransform(scrollYProgress, [0, 0.85], [1, 0]);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setPhraseIndex(i => (i + 1) % phrases.length);
-    }, 2400);
-    return () => clearInterval(interval);
-  }, []);
-
+  const h = t.hero;
   return (
-    <section ref={heroRef} className="min-h-screen flex flex-col justify-center px-8 md:px-20 relative overflow-hidden">
-      <motion.div
-        style={{ y, opacity }}
-        className="max-w-6xl mx-auto w-full pt-24 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center"
-      >
-        {/* Left — copy */}
-        <div>
-          <motion.h1
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 1, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="text-5xl md:text-7xl font-light leading-[1.02] tracking-tight mb-6"
-          >
-            {t.hero.h1a}<br />
-            {t.hero.h1b} <span className="text-shimmer">{t.hero.h1c}</span>
-          </motion.h1>
+    <section className="relative overflow-hidden pt-[68px]">
+      {/* same deep-navy wash as the social posts */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(900px 520px at 78% 8%, rgba(46,104,190,0.34), transparent 65%), radial-gradient(700px 480px at 0% 0%, rgba(30,64,128,0.28), transparent 60%), linear-gradient(180deg, #0B1426 0%, #070B14 78%)',
+        }}
+      />
+      <div className={`${WRAP} relative grid grid-cols-1 lg:grid-cols-[1fr_1.05fr] gap-12 lg:gap-14 items-center py-16 md:py-24 lg:min-h-[calc(100vh-68px)]`}>
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} className="min-w-0">
+          <h1 className="font-display font-medium tracking-tight leading-[1.04] text-[2.4rem] sm:text-6xl lg:text-[3.5rem] xl:text-[4rem] text-white">
+            {h.h1a} {h.h1b} <span className="text-[#4DA3FF]">{h.h1c}</span>
+          </h1>
+          <p className="mt-6 max-w-lg text-lg leading-relaxed text-[rgba(234,240,251,0.78)]">{h.sub}</p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7, duration: 0.8 }}
-            className="text-xl md:text-2xl font-light mb-6 h-[1.4em] flex items-baseline gap-2"
-          >
-            <span className="text-[rgba(255,255,255,0.45)]">→</span>
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={phraseIndex + '-pre'}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.35 }}
-                className="text-[rgba(255,255,255,0.62)]"
+          <ul className="mt-7 flex flex-wrap gap-2">
+            {h.tags.map(tag => (
+              <li
+                key={tag}
+                className="rounded-lg border border-[rgba(77,163,255,0.45)] bg-[rgba(77,163,255,0.06)] px-3 py-1.5 text-[0.82rem] text-[rgba(234,240,251,0.9)]"
               >
-                {phrases[phraseIndex].prefix}
-              </motion.span>
-            </AnimatePresence>
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={phraseIndex + '-suf'}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.35, delay: 0.05 }}
-                className="text-[#4a90d9]"
-              >
-                {phrases[phraseIndex].suffix}
-              </motion.span>
-            </AnimatePresence>
-          </motion.div>
+                {tag}
+              </li>
+            ))}
+          </ul>
 
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1, duration: 0.8 }}
-            className="text-base md:text-lg text-[rgba(255,255,255,0.62)] max-w-md leading-relaxed font-light"
-          >
-            {t.hero.sub}
-          </motion.p>
+          <div className="mt-9 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-7">
+            <PrimaryButton href="#contact">{h.cta}</PrimaryButton>
+            <a href="#projects" className="group inline-flex items-center justify-center gap-2 text-sm font-medium text-[rgba(234,240,251,0.82)] hover:text-white transition-colors">
+              {h.viewWork}
+              <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </a>
+          </div>
+        </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.3, duration: 0.8 }}
-            className="mt-10 flex flex-col sm:flex-row gap-6 sm:items-center"
-          >
-            <motion.a
-              href="#contact"
-              animate={{
-                boxShadow: [
-                  '0 0 0 0 rgba(74,144,217,0)',
-                  '0 0 30px 4px rgba(74,144,217,0.45)',
-                  '0 0 0 0 rgba(74,144,217,0)',
-                ],
-              }}
-              transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.97 }}
-              className="group inline-flex items-center justify-center gap-3 text-xs md:text-sm tracking-[0.2em] uppercase text-white bg-[#4a90d9] px-8 py-4 rounded-full font-medium whitespace-nowrap"
-            >
-              {t.hero.cta}
-              <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </motion.a>
-            <div className="flex gap-6 items-center">
-              <a
-                href="#projects"
-                className="text-xs tracking-[0.2em] uppercase text-[rgba(255,255,255,0.6)] hover:text-white transition-colors duration-300"
-              >
-                {t.hero.viewWork}
-              </a>
-              <a
-                href="#contact"
-                className="text-xs tracking-[0.2em] uppercase text-[rgba(255,255,255,0.52)] hover:text-[rgba(255,255,255,0.8)] transition-colors duration-300"
-              >
-                {t.hero.getInTouch}
-              </a>
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+          className="relative min-w-0"
+        >
+          <div aria-hidden="true" className="absolute -inset-6 rounded-[2rem] bg-[radial-gradient(closest-side,rgba(77,163,255,0.22),transparent)] blur-2xl" />
+          <div className="relative rounded-2xl border border-[rgba(77,163,255,0.4)] bg-[#0A1020] p-2.5 sm:p-3 shadow-[0_40px_90px_-40px_rgba(0,0,0,0.9)]">
+            <div className="flex items-center justify-between gap-3 px-1.5 pb-2.5">
+              <span className="inline-flex items-center gap-2 text-[0.72rem] font-medium tracking-[0.18em] uppercase text-[#4DA3FF]">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#4DA3FF] opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#4DA3FF]" />
+                </span>
+                {h.demoLabel}
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-xs text-[rgba(234,240,251,0.6)]">
+                <MousePointerClick className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{h.demoHint}</span>
+              </span>
             </div>
-          </motion.div>
-        </div>
-
-        {/* Right — 3D app mockup */}
-        <HeroMockup />
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 2, duration: 1 }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2"
-      >
-        <ChevronDown className="w-4 h-4 text-[rgba(74,144,217,0.4)] animate-bounce" />
-      </motion.div>
+            <FitDemo>
+              <RentalDemo />
+            </FitDemo>
+          </div>
+          <p className="sm:hidden mt-3 text-xs text-center text-[rgba(234,240,251,0.6)]">{h.demoHint}</p>
+        </motion.div>
+      </div>
     </section>
   );
 }
 
-const services = [
-  {
-    num: '01',
-    title: 'Professional websites',
-    desc: 'Modern, fast company websites and landing pages — designed and built to make a strong first impression.',
-  },
-  {
-    num: '02',
-    title: 'Web applications',
-    desc: 'Custom, full-stack web apps built around your exact workflow — fast, secure and ready to scale.',
-  },
-  {
-    num: '03',
-    title: 'Dashboards & internal tools',
-    desc: 'Admin panels, reporting and team tools that replace messy spreadsheets and manual work.',
-  },
-  {
-    num: '04',
-    title: 'Mobile / PWA',
-    desc: 'Installable, mobile-first apps that feel native and work great on any device.',
-  },
-  {
-    num: '05',
-    title: 'E-commerce & booking',
-    desc: 'Online stores, reservations and payments wired up end-to-end and ready to sell.',
-  },
-];
+/* ───────────────────────── services ───────────────────────── */
 
 function Services() {
   const { t } = useLang();
-  const [active, setActive] = useState(null);
-
+  const s = t.services;
+  const other = t.build.types[t.build.types.length - 1];
   return (
-    <section id="services" className="py-32 px-8 md:px-20 relative bg-[rgba(255,255,255,0.02)] border-t border-[rgba(255,255,255,0.04)]">
-      <div className="max-w-5xl mx-auto">
-        <FadeIn>
-          <span className="text-xs tracking-[0.3em] uppercase text-[rgba(255,255,255,0.45)] block mb-16">
-            {t.services.eyebrow}
-          </span>
-        </FadeIn>
-        <Wipe delay={0.1}>
-          <h2 className="text-4xl md:text-5xl font-light mb-16">
-            {t.services.h2a}<br />
-            <span className="text-[rgba(255,255,255,0.3)]">{t.services.h2b}</span>
-          </h2>
-        </Wipe>
-
-        <div className="space-y-0">
-          {t.services.items.map((s, i) => (
-            <FadeIn key={s.num} delay={i * 0.07}>
-              <motion.div
-                className="border-t border-[rgba(255,255,255,0.07)] cursor-pointer group overflow-hidden"
-                onClick={() => setActive(active === i ? null : i)}
-              >
-                <div className="flex items-center justify-between py-6 md:py-8">
-                  <div className="flex items-baseline gap-6 md:gap-10">
-                    <span className="text-xs tracking-[0.25em] text-[rgba(74,144,217,0.45)] w-6 shrink-0">{s.num}</span>
-                    <motion.h3
-                      className="text-2xl md:text-4xl font-light text-[rgba(255,255,255,0.68)] group-hover:text-white transition-colors duration-300"
-                    >
-                      {s.title}
-                    </motion.h3>
-                  </div>
-                  <motion.span
-                    animate={{ rotate: active === i ? 45 : 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="text-[rgba(74,144,217,0.6)] text-2xl font-light ml-4 shrink-0"
-                  >
-                    +
-                  </motion.span>
-                </div>
-
-                <AnimatePresence>
-                  {active === i && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
-                    >
-                      <p className="text-[rgba(255,255,255,0.55)] font-light leading-relaxed pb-8 pl-12 md:pl-16 max-w-2xl">
-                        {s.desc}
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            </FadeIn>
+    <section id="services" className="py-20 md:py-28">
+      <div className={WRAP}>
+        <Reveal>
+          <Eyebrow>{label(s.eyebrow)}</Eyebrow>
+          <Heading a={s.h2a} b={s.h2b} />
+        </Reveal>
+        <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {s.items.map((it, i) => (
+            <Reveal key={it.num} delay={i * 0.05}>
+              <div className="h-full rounded-2xl border border-[rgba(148,180,230,0.12)] bg-[#0B1120] p-6 md:p-7 transition-colors duration-300 hover:border-[rgba(77,163,255,0.5)]">
+                <div className="font-display text-sm text-[#4DA3FF] mb-5">{it.num}</div>
+                <h3 className="font-display text-xl font-medium text-white mb-2.5">{it.title}</h3>
+                <p className="text-[0.95rem] leading-relaxed text-[rgba(234,240,251,0.7)]">{it.desc}</p>
+              </div>
+            </Reveal>
           ))}
-          <div className="border-t border-[rgba(255,255,255,0.07)]" />
+          <Reveal delay={0.25}>
+            <a
+              href="#contact"
+              className="group flex h-full flex-col justify-between rounded-2xl border border-[rgba(77,163,255,0.45)] bg-[linear-gradient(160deg,rgba(77,163,255,0.16),rgba(77,163,255,0.03))] p-6 md:p-7"
+            >
+              <div>
+                <h3 className="font-display text-xl font-medium text-white mb-2.5">{other.label}?</h3>
+                <p className="text-[0.95rem] leading-relaxed text-[rgba(234,240,251,0.78)]">{other.desc}.</p>
+              </div>
+              <span className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#4DA3FF]">
+                {t.hero.cta}
+                <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </span>
+            </a>
+          </Reveal>
         </div>
       </div>
     </section>
   );
 }
 
-function About() {
-  const { t } = useLang();
-  return (
-    <section id="about" className="py-32 px-8 md:px-20 bg-[rgba(255,255,255,0.02)] border-t border-[rgba(255,255,255,0.04)]">
-      <div className="max-w-5xl mx-auto">
-        <FadeIn>
-          <span className="text-xs tracking-[0.3em] uppercase text-[rgba(255,255,255,0.45)] block mb-16">
-            {t.about.eyebrow}
-          </span>
-        </FadeIn>
-        <div className="grid md:grid-cols-2 gap-20">
-          <FadeIn delay={0.1}>
-            <h2 className="text-4xl md:text-5xl font-light leading-tight">
-              {t.about.h2a}<br />
-              <span className="text-[rgba(255,255,255,0.3)]">{t.about.h2b}</span>
-            </h2>
-          </FadeIn>
-          <FadeIn delay={0.2}>
-            <div className="space-y-6 text-[rgba(255,255,255,0.66)] font-light leading-relaxed">
-              {t.about.p.map((para, i) => (
-                <p key={i}>{para}</p>
-              ))}
-            </div>
-          </FadeIn>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function TiltCard({ p, onOpen }) {
-  const { t } = useLang();
-  const ref = useRef(null);
-  const rx = useMotionValue(0);
-  const ry = useMotionValue(0);
-  const srx = useSpring(rx, { stiffness: 150, damping: 15 });
-  const sry = useSpring(ry, { stiffness: 150, damping: 15 });
-
-  const handleMove = e => {
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width;
-    const py = (e.clientY - r.top) / r.height;
-    ry.set((px - 0.5) * 8);
-    rx.set((0.5 - py) * 8);
-  };
-
-  const reset = () => {
-    rx.set(0);
-    ry.set(0);
-  };
-
-  return (
-    <motion.button
-      ref={ref}
-      onMouseMove={handleMove}
-      onMouseLeave={reset}
-      onClick={() => onOpen(p)}
-      style={{ rotateX: srx, rotateY: sry, transformPerspective: 1000 }}
-      className="project-card p-8 md:p-10 w-full text-left cursor-pointer"
-    >
-      <div className="flex justify-between items-start mb-6">
-        <div>
-          <span className="text-xs tracking-[0.2em] text-[rgba(74,144,217,0.6)] uppercase block mb-2">
-            {p.id} — {p.category}
-          </span>
-          <h3 className="text-2xl md:text-3xl font-light">{p.name}</h3>
-        </div>
-        <span className="text-xs tracking-[0.15em] uppercase text-[rgba(255,255,255,0.4)] border border-[rgba(255,255,255,0.06)] px-3 py-1 mt-1">
-          {p.status}
-        </span>
-      </div>
-      <p className="text-[rgba(255,255,255,0.6)] font-light leading-relaxed mb-8 max-w-2xl">
-        {p.description}
-      </p>
-      <div className="flex flex-wrap gap-2 mb-6">
-        {p.tech.map(t => (
-          <span key={t} className="skill-pill">{t}</span>
-        ))}
-      </div>
-      <span className="group/btn inline-flex items-center gap-2 text-xs tracking-[0.2em] uppercase text-white bg-[#4a90d9] px-6 py-3 rounded-full font-medium shadow-[0_0_25px_-4px_rgba(74,144,217,0.6)]">
-        {t.projects.openDemo}
-        <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-      </span>
-    </motion.button>
-  );
-}
+/* ───────────────────────── projects + results ───────────────────────── */
 
 function Projects() {
   const { t } = useLang();
+  const p = t.projects;
   const [active, setActive] = useState(null);
 
+  useEffect(() => {
+    if (!active) return;
+    const onKey = e => e.key === 'Escape' && setActive(null);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [active]);
+
   return (
-    <section id="projects" className="py-32 px-8 md:px-20 bg-[rgba(255,255,255,0.02)] border-t border-[rgba(255,255,255,0.04)]">
-      <div className="max-w-5xl mx-auto grid lg:grid-cols-[0.85fr_1.15fr] gap-10 lg:gap-16 items-start">
-        <div className="lg:sticky lg:top-28 self-start">
-          <FadeIn>
-            <span className="text-xs tracking-[0.3em] uppercase text-[rgba(255,255,255,0.45)] block mb-8">
-              {t.projects.eyebrow}
-            </span>
-          </FadeIn>
-          <Wipe delay={0.1}>
-            <p className="text-sm md:text-base tracking-[0.2em] uppercase text-[#4a90d9] mb-4">
-              {t.projects.tagline}
-            </p>
-            <h2 className="text-4xl md:text-5xl font-light">
-              {t.projects.h2a}<br />
-              <span className="text-[rgba(255,255,255,0.3)]">{t.projects.h2b}</span>
-            </h2>
-          </Wipe>
+    <section id="projects" className="py-20 md:py-28 bg-[#0A0F1C] border-y border-[rgba(148,180,230,0.08)]">
+      <div className={WRAP}>
+        <Reveal>
+          <Eyebrow>{label(p.eyebrow)}</Eyebrow>
+          <Heading a={p.h2a} b={p.h2b} />
+        </Reveal>
+
+        <div className="mt-12 grid lg:grid-cols-2 gap-5">
+          {p.items.map((it, i) => (
+            <Reveal key={it.id} delay={i * 0.08}>
+              <article className="flex h-full flex-col rounded-2xl border border-[rgba(148,180,230,0.14)] bg-[#0D1424] p-6 md:p-8">
+                <div className="flex items-start justify-between gap-4 mb-4">
+                  <span className="text-[0.72rem] font-medium tracking-[0.18em] uppercase text-[#4DA3FF]">{it.category}</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(148,180,230,0.18)] px-2.5 py-1 text-[0.7rem] text-[rgba(234,240,251,0.75)]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#4ADE80]" />
+                    {it.status}
+                  </span>
+                </div>
+                <h3 className="font-display text-2xl md:text-[1.7rem] font-medium text-white mb-3">{it.name}</h3>
+                <p className="text-[0.97rem] leading-relaxed text-[rgba(234,240,251,0.72)] mb-6">{it.description}</p>
+                <div className="flex flex-wrap gap-2 mb-8">
+                  {it.tech.map(x => (
+                    <span key={x} className="skill-pill">{x}</span>
+                  ))}
+                </div>
+                <button
+                  onClick={() => setActive(it)}
+                  className="group mt-auto inline-flex items-center justify-center gap-2 self-start rounded-full border border-[rgba(77,163,255,0.6)] px-6 py-3 text-sm font-semibold text-[#4DA3FF] transition-colors duration-300 hover:bg-[#4DA3FF] hover:text-[#06101F]"
+                >
+                  {p.openDemo}
+                  <ArrowUpRight className="w-4 h-4" />
+                </button>
+              </article>
+            </Reveal>
+          ))}
         </div>
-        <div className="space-y-6">
-          {t.projects.items.map((p, i) => (
-            <FadeIn key={p.id} delay={i * 0.15}>
-              <TiltCard p={p} onOpen={setActive} />
-            </FadeIn>
+
+        <div className="mt-14 grid md:grid-cols-3 gap-x-10 gap-y-8">
+          {t.testimonials.items.map((r, i) => (
+            <Reveal key={r.stat} delay={i * 0.06}>
+              <div className="border-t border-[rgba(77,163,255,0.45)] pt-5">
+                <div className="font-display text-xl font-medium text-white mb-2">{r.stat}</div>
+                <p className="text-sm leading-relaxed text-[rgba(234,240,251,0.7)]">{r.desc}</p>
+              </div>
+            </Reveal>
           ))}
         </div>
       </div>
@@ -688,37 +411,30 @@ function Projects() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setActive(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-[rgba(0,0,0,0.8)] backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-8 bg-[rgba(3,6,12,0.82)] backdrop-blur-sm"
           >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={active.name}
               onClick={e => e.stopPropagation()}
-              initial={{ opacity: 0, scale: 0.96, y: 20 }}
+              initial={{ opacity: 0, scale: 0.97, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 20 }}
-              transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="w-full max-w-4xl max-h-[90vh] overflow-auto bg-[#0a0a0a] border border-[rgba(255,255,255,0.1)] rounded-xl p-5 md:p-8"
+              exit={{ opacity: 0, scale: 0.97, y: 16 }}
+              transition={{ duration: 0.25 }}
+              className="w-full max-w-4xl max-h-[92vh] overflow-auto rounded-2xl border border-[rgba(77,163,255,0.35)] bg-[#0A1020] p-4 md:p-7"
             >
-              <div className="flex justify-between items-start mb-6">
+              <div className="flex items-start justify-between gap-4 mb-5">
                 <div>
-                  <span className="text-xs tracking-[0.2em] text-[rgba(74,144,217,0.6)] uppercase block mb-1">
-                    {active.id} — {active.category}
-                  </span>
-                  <h3 className="text-2xl font-light">{active.name}</h3>
+                  <span className="block text-[0.72rem] font-medium tracking-[0.18em] uppercase text-[#4DA3FF] mb-1">{active.category}</span>
+                  <h3 className="font-display text-2xl font-medium text-white">{active.name}</h3>
                 </div>
-                <button
-                  onClick={() => setActive(null)}
-                  aria-label="Close"
-                  className="p-2 text-[rgba(255,255,255,0.62)] hover:text-white transition-colors"
-                >
+                <button onClick={() => setActive(null)} aria-label="Close" className="p-2 text-[rgba(234,240,251,0.7)] hover:text-white">
                   <X className="w-5 h-5" />
                 </button>
               </div>
-
               {active.preview === 'hub' ? <HubDemo /> : <RentalDemo />}
-
-              <p className="text-xs text-[rgba(255,255,255,0.5)] font-light mt-5 text-center">
-                {t.projects.demoCaption}
-              </p>
+              <p className="mt-4 text-center text-xs text-[rgba(234,240,251,0.6)]">{p.demoCaption}</p>
             </motion.div>
           </motion.div>
         )}
@@ -727,398 +443,131 @@ function Projects() {
   );
 }
 
-function Skills() {
-  const { t } = useLang();
-  return (
-    <section id="skills" className="py-32 px-8 md:px-20 border-t border-[rgba(255,255,255,0.04)]">
-      <div className="max-w-5xl mx-auto">
-        <FadeIn>
-          <span className="text-xs tracking-[0.3em] uppercase text-[rgba(255,255,255,0.45)] block mb-16">
-            {t.skills.eyebrow}
-          </span>
-        </FadeIn>
-        <div className="grid md:grid-cols-2 gap-20 mb-16">
-          <FadeIn delay={0.1}>
-            <h2 className="text-4xl md:text-5xl font-light leading-tight">
-              {t.skills.h2a}<br />
-              <span className="text-[rgba(255,255,255,0.3)]">{t.skills.h2b}</span>
-            </h2>
-          </FadeIn>
-          <FadeIn delay={0.2}>
-            <p className="text-[rgba(255,255,255,0.6)] font-light leading-relaxed">
-              {t.skills.intro}
-            </p>
-          </FadeIn>
-        </div>
-
-        {/* Core stack highlight */}
-        <FadeIn delay={0.25}>
-          <div className="project-card p-6 md:p-8 mb-12 flex flex-col sm:flex-row sm:items-center gap-5">
-            <span className="text-xs tracking-[0.25em] uppercase text-[#4a90d9] shrink-0">
-              {t.skills.core}
-            </span>
-            <div className="flex flex-wrap gap-3">
-              {coreStack.map(t => (
-                <span
-                  key={t}
-                  className="px-5 py-2.5 rounded-full border border-[#4a90d9] bg-[rgba(74,144,217,0.12)] text-white text-sm tracking-wide"
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
-        </FadeIn>
-
-        {/* Grouped skills */}
-        <div className="space-y-10">
-          {t.skills.groups.map((g, gi) => (
-            <FadeIn key={g.label} delay={0.1 + gi * 0.08}>
-              <div className="grid md:grid-cols-[180px_1fr] gap-4 md:gap-8 items-start">
-                <span className="text-xs tracking-[0.2em] uppercase text-[rgba(255,255,255,0.45)] pt-1">
-                  {g.label}
-                </span>
-                <div className="flex flex-wrap gap-3">
-                  {g.items.map((skill, i) => (
-                    <motion.span
-                      key={skill}
-                      className="skill-pill cursor-default"
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      whileHover={{ scale: 1.08, y: -2 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: i * 0.04, duration: 0.4 }}
-                    >
-                      {skill}
-                    </motion.span>
-                  ))}
-                </div>
-              </div>
-            </FadeIn>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-
-const testimonials = [
-  {
-    quote: "Jakub delivered exactly what we needed — fast, clean, and without any back-and-forth. The app has been running without issues since day one.",
-    name: "Private client",
-    role: "Property management",
-  },
-  {
-    quote: "We needed an internal tool that our whole team could use. Buildary built it in weeks, and it replaced three separate spreadsheets we were struggling with.",
-    name: "Private client",
-    role: "Technology company",
-  },
-  {
-    quote: "Great communication throughout the project. They understood what we wanted and turned it into something better than we imagined.",
-    name: "Private client",
-    role: "E-commerce",
-  },
-];
-
-const steps = [
-  {
-    num: '01',
-    title: 'Tell us what you need',
-    desc: 'Fill in the project brief — what you want to build, what features matter, and how to reach you. No tech knowledge needed.',
-  },
-  {
-    num: '02',
-    title: 'We agree on a plan',
-    desc: "We'll come back with a clear plan and timeline. You decide if you want to move forward — no commitment at this stage.",
-  },
-  {
-    num: '03',
-    title: 'We build and launch',
-    desc: "We build your product, keep you updated along the way, and deploy it when it's ready. You get something real that works.",
-  },
-];
-
-const plans = [
-  {
-    name: 'Website',
-    price: 'From €189',
-    desc: 'Professional company website or landing page.',
-    features: ['Clean, modern design', 'Mobile responsive', 'Contact form', 'SEO ready', 'Fast delivery'],
-    cta: 'Get started',
-    highlight: false,
-    demo: null,
-  },
-  {
-    name: 'Web App',
-    price: 'From €499',
-    desc: 'Custom full-stack web application built around your workflow.',
-    features: ['Reservations & calendar', 'Invoicing & reporting', 'Multi-property support', 'PWA — works offline', 'Deployed & hosted'],
-    cta: 'Start your project',
-    highlight: true,
-    demo: 'rental',
-  },
-  {
-    name: 'Internal Tool',
-    price: 'From €699',
-    desc: 'Dashboard or internal system for your team.',
-    features: ['Role-based access', 'Task & order management', 'Market data dashboards', 'Team communication', 'Real-time updates'],
-    cta: 'Get started',
-    highlight: false,
-    demo: 'hub',
-  },
-];
-
-function Testimonials() {
-  const { t } = useLang();
-  return (
-    <section id="testimonials" className="py-32 px-8 md:px-20 border-t border-[rgba(255,255,255,0.04)]">
-      <div className="max-w-5xl mx-auto">
-        <FadeIn>
-          <span className="text-xs tracking-[0.3em] uppercase text-[rgba(255,255,255,0.45)] block mb-16">
-            {t.testimonials.eyebrow}
-          </span>
-        </FadeIn>
-        <Wipe delay={0.1}>
-          <h2 className="text-4xl md:text-5xl font-light mb-20">
-            {t.testimonials.h2a}<br />
-            <span className="text-[rgba(255,255,255,0.3)]">{t.testimonials.h2b}</span>
-          </h2>
-        </Wipe>
-        <div className="grid md:grid-cols-3 gap-6">
-          {t.testimonials.items.map((item, i) => (
-            <FadeIn key={i} delay={i * 0.1}>
-              <div className="project-card p-8 h-full flex flex-col gap-5">
-                <div className="text-2xl font-light text-white leading-snug">{item.stat}</div>
-                <p className="text-[rgba(255,255,255,0.6)] font-light leading-relaxed text-sm flex-1">
-                  {item.desc}
-                </p>
-                <div className="text-xs tracking-[0.1em] uppercase text-[rgba(74,144,217,0.7)]">{item.tag}</div>
-              </div>
-            </FadeIn>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
+/* ───────────────────────── process ───────────────────────── */
 
 function Process() {
   const { t } = useLang();
+  const pr = t.process;
   return (
-    <section id="process" className="py-32 px-8 md:px-20 border-t border-[rgba(255,255,255,0.04)]">
-      <div className="max-w-5xl mx-auto">
-        <FadeIn>
-          <span className="text-xs tracking-[0.3em] uppercase text-[rgba(255,255,255,0.45)] block mb-16">
-            {t.process.eyebrow}
-          </span>
-        </FadeIn>
-        <FadeIn delay={0.1}>
-          <h2 className="text-4xl md:text-5xl font-light mb-20">
-            {t.process.h2a}<br />
-            <span className="text-[rgba(255,255,255,0.3)]">{t.process.h2b}</span>
-          </h2>
-        </FadeIn>
-        <div className="space-y-0">
-          {t.process.steps.map((s, i) => (
-            <FadeIn key={s.num} delay={i * 0.1}>
-              <div className="grid md:grid-cols-[80px_1fr] gap-6 md:gap-12 py-10 border-t border-[rgba(255,255,255,0.07)] group">
-                <span className="text-4xl font-light text-[rgba(74,144,217,0.25)] group-hover:text-[rgba(74,144,217,0.5)] transition-colors duration-500">
-                  {s.num}
-                </span>
-                <div>
-                  <h3 className="text-xl md:text-2xl font-light mb-3">{s.title}</h3>
-                  <p className="text-[rgba(255,255,255,0.55)] font-light leading-relaxed max-w-xl">{s.desc}</p>
+    <section id="process" className="py-20 md:py-28">
+      <div className={WRAP}>
+        <Reveal>
+          <Eyebrow>{label(pr.eyebrow)}</Eyebrow>
+          <Heading a={pr.h2a} b={pr.h2b} />
+        </Reveal>
+        <ol className="mt-12 grid md:grid-cols-3 gap-4">
+          {pr.steps.map((s, i) => (
+            <Reveal key={s.num} delay={i * 0.08}>
+              <li className="relative h-full rounded-2xl border border-[rgba(148,180,230,0.12)] bg-[#0B1120] p-6 md:p-7">
+                <div className="flex items-center gap-4 mb-5">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#4DA3FF] font-display text-sm font-bold text-[#06101F]">{s.num}</span>
+                  {i < pr.steps.length - 1 && <span aria-hidden="true" className="hidden md:block h-px flex-1 bg-[linear-gradient(90deg,rgba(77,163,255,0.6),transparent)]" />}
                 </div>
-              </div>
-            </FadeIn>
+                <h3 className="font-display text-xl font-medium text-white mb-2.5">{s.title}</h3>
+                <p className="text-[0.95rem] leading-relaxed text-[rgba(234,240,251,0.7)]">{s.desc}</p>
+              </li>
+            </Reveal>
           ))}
-          <div className="border-t border-[rgba(255,255,255,0.07)]" />
-        </div>
+        </ol>
       </div>
     </section>
   );
 }
 
-function Pricing() {
-  const [activeDemo, setActiveDemo] = useState(null);
-  return (
-    <section id="pricing" className="py-32 px-8 md:px-20 border-t border-[rgba(255,255,255,0.04)]">
-      <div className="max-w-5xl mx-auto">
-        <FadeIn>
-          <span className="text-xs tracking-[0.3em] uppercase text-[rgba(255,255,255,0.45)] block mb-16">
-            / Pricing
-          </span>
-        </FadeIn>
-        <FadeIn delay={0.1}>
-          <h2 className="text-4xl md:text-5xl font-light mb-4">
-            Transparent<br />
-            <span className="text-[rgba(255,255,255,0.3)]">pricing.</span>
-          </h2>
-          <p className="text-[rgba(255,255,255,0.5)] font-light mb-20 max-w-lg">
-            Every project is different — these are starting points. Final price depends on complexity and scope.
-          </p>
-        </FadeIn>
-        <div className="grid md:grid-cols-3 gap-4">
-          {plans.map((p, i) => (
-            <FadeIn key={p.name} delay={i * 0.1}>
-              <div className={`project-card p-8 h-full flex flex-col relative ${p.highlight ? 'border-[rgba(74,144,217,0.4)]' : ''}`}>
-                {p.highlight && (
-                  <span className="absolute -top-px left-8 text-[10px] tracking-[0.25em] uppercase text-[#4a90d9] bg-[#080808] px-3 py-1">
-                    Most popular
-                  </span>
-                )}
-                <div className="mb-6">
-                  <h3 className="text-lg font-light mb-1">{p.name}</h3>
-                  <p className="text-[rgba(255,255,255,0.45)] text-sm font-light">{p.desc}</p>
-                </div>
-                <div className="text-3xl font-light text-white mb-8">{p.price}</div>
-                <ul className="space-y-3 mb-10 flex-1">
-                  {p.features.map(f => (
-                    <li key={f} className="flex items-start gap-3 text-sm text-[rgba(255,255,255,0.55)] font-light">
-                      <span className="text-[#4a90d9] mt-0.5 shrink-0">→</span>
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <div className="flex flex-col gap-3">
-                  <a
-                    href="#contact"
-                    className={`inline-flex items-center justify-center gap-2 text-xs tracking-[0.2em] uppercase px-6 py-3 transition-all duration-300 ${
-                      p.highlight
-                        ? 'bg-[#4a90d9] text-white rounded-full hover:scale-105 shadow-[0_0_25px_-4px_rgba(74,144,217,0.6)]'
-                        : 'border border-[rgba(255,255,255,0.12)] text-[rgba(255,255,255,0.6)] hover:border-[rgba(255,255,255,0.3)] hover:text-white'
-                    }`}
-                  >
-                    {p.cta}
-                  </a>
-                  {p.demo && (
-                    <button
-                      onClick={() => setActiveDemo(p.demo)}
-                      className="inline-flex items-center justify-center gap-2 text-xs tracking-[0.2em] uppercase text-[rgba(74,144,217,0.7)] hover:text-[#4a90d9] transition-colors duration-300"
-                    >
-                      See demo →
-                    </button>
-                  )}
-                </div>
-              </div>
-            </FadeIn>
-          ))}
-        </div>
-        <FadeIn delay={0.3}>
-          <p className="text-xs text-[rgba(255,255,255,0.3)] font-light mt-8 text-center">
-            Not sure which fits? <a href="#contact" className="text-[#4a90d9] hover:underline">Describe your project</a> and we'll recommend the right approach.
-          </p>
-        </FadeIn>
-      </div>
+/* ───────────────────────── about + tech ───────────────────────── */
 
-      <AnimatePresence>
-        {activeDemo && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setActiveDemo(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-[rgba(0,0,0,0.8)] backdrop-blur-sm"
-          >
-            <motion.div
-              onClick={e => e.stopPropagation()}
-              initial={{ opacity: 0, scale: 0.96, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 20 }}
-              transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="w-full max-w-4xl max-h-[90vh] overflow-auto bg-[#0a0a0a] border border-[rgba(255,255,255,0.1)] rounded-xl p-5 md:p-8"
-            >
-              <div className="flex justify-between items-start mb-6">
-                <h3 className="text-xl font-light">
-                  {activeDemo === 'hub' ? 'Enterprise Admin Platform' : 'Rental Property Manager'}
-                </h3>
-                <button
-                  onClick={() => setActiveDemo(null)}
-                  className="p-2 text-[rgba(255,255,255,0.62)] hover:text-white transition-colors"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-              {activeDemo === 'hub' ? <HubDemo /> : <RentalDemo />}
-              <p className="text-xs text-[rgba(255,255,255,0.5)] font-light mt-5 text-center">
-                Interactive demo — sample data only; real client data is kept private.
-              </p>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+function About() {
+  const { t } = useLang();
+  const a = t.about;
+  const tech = [...new Set(t.skills.groups.flatMap(g => g.items))];
+  return (
+    <section id="about" className="py-20 md:py-28 bg-[#0A0F1C] border-y border-[rgba(148,180,230,0.08)]">
+      <div className={`${WRAP} grid lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-16`}>
+        <Reveal>
+          <Eyebrow>{label(a.eyebrow)}</Eyebrow>
+          <Heading a={a.h2a} b={a.h2b} />
+        </Reveal>
+        <Reveal delay={0.1}>
+          <div className="space-y-5 text-[1.02rem] leading-relaxed text-[rgba(234,240,251,0.78)]">
+            {a.p.map((para, i) => (
+              <p key={i} className={i === 0 ? 'text-lg text-white' : ''}>{para}</p>
+            ))}
+          </div>
+          <div className="mt-9 border-t border-[rgba(148,180,230,0.12)] pt-7">
+            <div className="text-[0.72rem] font-medium tracking-[0.18em] uppercase text-[rgba(234,240,251,0.55)] mb-4">
+              {label(t.skills.eyebrow)}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {tech.map(x => (
+                <span key={x} className="skill-pill">{x}</span>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+      </div>
     </section>
   );
 }
+
+/* ───────────────────────── contact ───────────────────────── */
 
 function Contact() {
   const { t } = useLang();
+  const c = t.contact;
   return (
-    <section id="contact" className="py-32 px-8 md:px-20 border-t border-[rgba(255,255,255,0.04)] bg-[rgba(255,255,255,0.02)]">
-      <div className="max-w-5xl mx-auto">
-        <FadeIn>
-          <span className="text-xs tracking-[0.3em] uppercase text-[rgba(255,255,255,0.45)] block mb-16">
-            {t.contact.eyebrow}
-          </span>
-        </FadeIn>
-        <Wipe delay={0.1}>
-          <h2 className="text-5xl md:text-7xl font-light leading-tight mb-6">
-            {t.contact.h2a}<br />
-            <span className="text-shimmer">{t.contact.h2b}</span>
-          </h2>
-          <p className="text-[rgba(255,255,255,0.6)] font-light leading-relaxed max-w-xl mb-12">
-            {t.contact.sub}
-          </p>
-        </Wipe>
-        <FadeIn delay={0.2}>
-          <ContactForm />
-        </FadeIn>
+    <section id="contact" className="py-20 md:py-28">
+      <div className={WRAP}>
+        <Reveal>
+          <div className="relative overflow-hidden rounded-3xl border border-[rgba(77,163,255,0.45)] bg-[#0B1426] p-6 sm:p-10 lg:p-14">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 pointer-events-none"
+              style={{ background: 'radial-gradient(700px 380px at 0% 0%, rgba(46,104,190,0.32), transparent 65%)' }}
+            />
+            <div className="relative grid lg:grid-cols-[0.9fr_1.1fr] gap-10 lg:gap-14">
+              <div>
+                <Eyebrow>{label(c.eyebrow)}</Eyebrow>
+                <Heading a={c.h2a} b={c.h2b} />
+                <p className="mt-5 max-w-md text-[1.02rem] leading-relaxed text-[rgba(234,240,251,0.78)]">{c.sub}</p>
+                <a href={`mailto:${CONTACT_EMAIL}`} className="mt-8 inline-block font-display text-lg text-white underline decoration-[rgba(77,163,255,0.6)] underline-offset-4 hover:decoration-[#4DA3FF]">
+                  {CONTACT_EMAIL}
+                </a>
+              </div>
+              <ContactForm />
+            </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
 }
+
+/* ───────────────────────── footer ───────────────────────── */
 
 function Footer() {
   const { t } = useLang();
   return (
-    <footer className="py-10 px-8 md:px-20 border-t border-[rgba(255,255,255,0.04)]">
-      <div className="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between sm:items-center gap-4">
-        <div>
-          <span translate="no" className="notranslate text-xs tracking-[0.3em] uppercase text-[rgba(255,255,255,0.4)] block mb-1.5">
-            Buildary
-          </span>
-          <span className="text-xs text-[rgba(255,255,255,0.35)]">
-            {t.footer.operator}: Jakub Knotte ·{' '}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-white transition-colors">
-              {CONTACT_EMAIL}
-            </a>
-          </span>
+    <footer className="border-t border-[rgba(148,180,230,0.1)] py-10">
+      <div className={`${WRAP} flex flex-col md:flex-row md:items-center justify-between gap-6`}>
+        <div className="flex items-center gap-3">
+          <LogoMark size={26} />
+          <div className="text-sm text-[rgba(234,240,251,0.65)]">
+            <span translate="no" className="notranslate font-display font-semibold tracking-[0.14em] text-white">BUILDARY</span>
+            <span className="mx-2">·</span>
+            {t.footer.operator}: Jakub Knotte
+          </div>
         </div>
-        <div className="flex items-center gap-4 text-xs text-[rgba(255,255,255,0.35)]">
-          <div className="flex items-center gap-3">
-            <a
-              href={LINKEDIN_URL}
-              aria-label="LinkedIn"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-white transition-colors"
-            >
-              <Linkedin className="w-4 h-4" />
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-[rgba(234,240,251,0.65)]">
+          <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-white transition-colors">{CONTACT_EMAIL}</a>
+          <a href="/privacy" className="hover:text-white transition-colors">{t.footer.privacy}</a>
+          <div className="flex items-center gap-4">
+            <a href={LINKEDIN_URL} aria-label="LinkedIn" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
+              <Linkedin className="w-[18px] h-[18px]" />
             </a>
-            <a
-              href={INSTAGRAM_URL}
-              aria-label="Instagram"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-white transition-colors"
-            >
-              <Instagram className="w-4 h-4" />
+            <a href={INSTAGRAM_URL} aria-label="Instagram" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
+              <Instagram className="w-[18px] h-[18px]" />
             </a>
           </div>
-          <a href="/privacy" className="hover:text-white transition-colors">
-            {t.footer.privacy}
-          </a>
           <span>© 2026</span>
         </div>
       </div>
@@ -1129,26 +578,17 @@ function Footer() {
 export function HomeClient({ lang = 'cs' }) {
   return (
     <LangProvider lang={lang}>
-      <Aurora />
-      <Spotlight />
-      <ParticleBackground />
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8 }}
-      >
-        <ScrollProgress />
-        <Navbar />
+      <ScrollProgress />
+      <Navbar />
+      <main>
         <Hero />
         <Services />
-        <Process />
         <Projects />
-        <Testimonials />
+        <Process />
         <About />
-        <Skills />
         <Contact />
-        <Footer />
-      </motion.div>
+      </main>
+      <Footer />
     </LangProvider>
   );
 }

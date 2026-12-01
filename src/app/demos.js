@@ -7,7 +7,7 @@ import {
 
 function Frame({ url, children }) {
   return (
-    <div className="rounded-lg overflow-hidden border border-[rgba(255,255,255,0.1)] bg-[#0c0c0c] text-[11px] md:text-xs">
+    <div className="rounded-lg overflow-hidden border border-[rgba(255,255,255,0.1)] bg-[#0B1120] text-[11px] md:text-xs">
       <div className="flex items-center gap-2 px-4 py-2.5 border-b border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.02)]">
         <span className="w-2.5 h-2.5 rounded-full bg-[rgba(255,255,255,0.12)]" />
         <span className="w-2.5 h-2.5 rounded-full bg-[rgba(255,255,255,0.12)]" />
@@ -54,7 +54,7 @@ function RentalDashboard() {
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <span className="text-sm font-medium text-white">Dashboard</span>
-        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-[#4a90d9] text-white">
+        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-[#4DA3FF] text-white">
           <Plus className="w-3 h-3" /> New reservation
         </span>
       </div>
@@ -64,7 +64,7 @@ function RentalDashboard() {
             key={t}
             className={`px-2.5 py-1 rounded-full border ${
               i === 0
-                ? 'border-[#4a90d9] text-white bg-[rgba(74,144,217,0.12)]'
+                ? 'border-[#4DA3FF] text-white bg-[rgba(77,163,255,0.12)]'
                 : 'border-[rgba(255,255,255,0.1)] text-[rgba(255,255,255,0.5)]'
             }`}
           >
@@ -85,10 +85,10 @@ function RentalDashboard() {
         {guests.map((g, i) => (
           <div key={i} className="grid grid-cols-5 gap-2 px-3 py-2 items-center border-b border-[rgba(255,255,255,0.04)] last:border-0">
             <span className="text-white">{g[0]}</span>
-            <span><span className="px-2 py-0.5 rounded-full bg-[rgba(255,255,255,0.06)] text-[rgba(255,255,255,0.6)]">{g[1]}</span></span>
+            <span><span className="px-2 py-0.5 rounded-full whitespace-nowrap bg-[rgba(255,255,255,0.06)] text-[rgba(255,255,255,0.6)]">{g[1]}</span></span>
             <span className="text-[rgba(255,255,255,0.6)]">{g[2]}</span>
             <span className="text-[rgba(255,255,255,0.6)]">{g[3]}</span>
-            <span><span className="px-2 py-0.5 rounded-full bg-[rgba(74,144,217,0.12)] text-[#4a90d9]">{g[4]}</span></span>
+            <span><span className="px-2 py-0.5 rounded-full bg-[rgba(77,163,255,0.12)] text-[#4DA3FF]">{g[4]}</span></span>
           </div>
         ))}
       </div>
@@ -121,12 +121,12 @@ function RentalCalendar() {
               key={i}
               className={`h-10 rounded border p-1 ${
                 b
-                  ? 'border-[rgba(74,144,217,0.4)] bg-[rgba(74,144,217,0.12)] text-white'
+                  ? 'border-[rgba(77,163,255,0.4)] bg-[rgba(77,163,255,0.12)] text-white'
                   : 'border-[rgba(255,255,255,0.06)] text-[rgba(255,255,255,0.4)]'
               }`}
             >
               {day}
-              {b && <div className="mt-1 h-1 rounded-full bg-[rgba(74,144,217,0.6)]" />}
+              {b && <div className="mt-1 h-1 rounded-full bg-[rgba(77,163,255,0.6)]" />}
             </div>
           );
         })}
@@ -151,13 +151,13 @@ function RentalReservations() {
             <div className="flex items-center gap-3">
               <span className="text-[rgba(255,255,255,0.4)]">{r[0]}</span>
               <span className="text-white">{r[1]}</span>
-              <span className="px-2 py-0.5 rounded-full bg-[rgba(255,255,255,0.06)] text-[rgba(255,255,255,0.6)]">{r[2]}</span>
+              <span className="px-2 py-0.5 rounded-full whitespace-nowrap bg-[rgba(255,255,255,0.06)] text-[rgba(255,255,255,0.6)]">{r[2]}</span>
             </div>
             <div className="flex items-center gap-3">
               <span className="text-[rgba(255,255,255,0.6)]">{r[3]}</span>
               <span className={`px-2 py-0.5 rounded-full ${
                 r[4] === 'Confirmed'
-                  ? 'bg-[rgba(74,144,217,0.12)] text-[#4a90d9]'
+                  ? 'bg-[rgba(77,163,255,0.12)] text-[#4DA3FF]'
                   : 'bg-[rgba(255,255,255,0.06)] text-[rgba(255,255,255,0.5)]'
               }`}>
                 {r[4]}
@@ -182,11 +182,11 @@ export function RentalDemo() {
   const [view, setView] = useState('dashboard');
   return (
     <Frame url="cabin-manager.app/dashboard">
-      <div className="flex">
-        <div className="hidden sm:flex flex-col w-44 shrink-0 border-r border-[rgba(255,255,255,0.06)] p-3 gap-1">
-          <div className="flex items-center gap-2 px-2 py-2 mb-2">
-            <div className="w-6 h-6 rounded bg-[rgba(74,144,217,0.15)] flex items-center justify-center">
-              <Sparkles className="w-3.5 h-3.5 text-[#4a90d9]" />
+      <div className="flex flex-col sm:flex-row">
+        <div className="flex sm:flex-col gap-1 w-full sm:w-44 shrink-0 border-b sm:border-b-0 sm:border-r border-[rgba(255,255,255,0.06)] p-2 sm:p-3 overflow-x-auto sm:overflow-visible">
+          <div className="hidden sm:flex items-center gap-2 px-2 py-2 mb-2">
+            <div className="w-6 h-6 rounded bg-[rgba(77,163,255,0.15)] flex items-center justify-center">
+              <Sparkles className="w-3.5 h-3.5 text-[#4DA3FF]" />
             </div>
             <span className="font-medium text-white">Cabin Manager</span>
           </div>
@@ -197,8 +197,8 @@ export function RentalDemo() {
               <button
                 key={n.id}
                 onClick={() => setView(n.id)}
-                className={`flex items-center gap-2 px-2 py-1.5 rounded text-left transition-colors ${
-                  active ? 'bg-[rgba(74,144,217,0.12)] text-white' : 'text-[rgba(255,255,255,0.5)] hover:text-white'
+                className={`flex items-center gap-2 px-2.5 py-1.5 rounded text-left whitespace-nowrap shrink-0 transition-colors ${
+                  active ? 'bg-[rgba(77,163,255,0.12)] text-white' : 'text-[rgba(255,255,255,0.5)] hover:text-white'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" /> {n.label}
@@ -250,14 +250,14 @@ function TasksScreen() {
         {tasks.map((t, i) => (
           <div key={i} className="grid grid-cols-4 gap-2 px-3 py-2 items-center border-b border-[rgba(255,255,255,0.04)] last:border-0">
             <span className="text-white">{t[0]}</span>
-            <span><span className="px-2 py-0.5 rounded-full bg-[rgba(255,255,255,0.06)] text-[rgba(255,255,255,0.6)]">{t[1]}</span></span>
+            <span><span className="px-2 py-0.5 rounded-full whitespace-nowrap bg-[rgba(255,255,255,0.06)] text-[rgba(255,255,255,0.6)]">{t[1]}</span></span>
             <span className="text-[rgba(255,255,255,0.6)]">{t[2]}</span>
             <span>
               <span className={`px-2 py-0.5 rounded-full ${
                 t[3] === 'High'
                   ? 'bg-[rgba(224,121,107,0.15)] text-[#e0796b]'
                   : t[3] === 'Medium'
-                  ? 'bg-[rgba(74,144,217,0.12)] text-[#4a90d9]'
+                  ? 'bg-[rgba(77,163,255,0.12)] text-[#4DA3FF]'
                   : 'bg-[rgba(255,255,255,0.06)] text-[rgba(255,255,255,0.5)]'
               }`}>
                 {t[3]}
@@ -272,14 +272,14 @@ function TasksScreen() {
 
 function OrdersScreen() {
   const stats = [
-    ['Open', '4', '#4a90d9'], ['Approved', '7', '#7da9e0'], ['Manufactured', '3', '#e0b96b'],
+    ['Open', '4', '#4DA3FF'], ['Approved', '7', '#7da9e0'], ['Manufactured', '3', '#e0b96b'],
     ['On the way', '2', '#6bc0e0'], ['Delivered', '18', '#6be0a1'], ['Cancelled', '1', '#e0796b'],
   ];
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         {['Month', 'Quarter', 'Year'].map((t, i) => (
-          <span key={t} className={`px-2.5 py-1 rounded ${i === 0 ? 'bg-[rgba(74,144,217,0.12)] text-white' : 'text-[rgba(255,255,255,0.5)]'}`}>{t}</span>
+          <span key={t} className={`px-2.5 py-1 rounded ${i === 0 ? 'bg-[rgba(77,163,255,0.12)] text-white' : 'text-[rgba(255,255,255,0.5)]'}`}>{t}</span>
         ))}
         <span className="ml-auto px-2.5 py-1 rounded bg-[rgba(255,255,255,0.06)] text-[rgba(255,255,255,0.6)]">CZK</span>
       </div>
@@ -307,7 +307,7 @@ function ChatScreen() {
     <div className="flex gap-3 h-[300px]">
       <div className="hidden sm:flex flex-col w-32 shrink-0 gap-1">
         {convos.map((c, i) => (
-          <div key={c} className={`px-2 py-2 rounded ${i === 0 ? 'bg-[rgba(74,144,217,0.12)] text-white' : 'text-[rgba(255,255,255,0.5)]'}`}>{c}</div>
+          <div key={c} className={`px-2 py-2 rounded ${i === 0 ? 'bg-[rgba(77,163,255,0.12)] text-white' : 'text-[rgba(255,255,255,0.5)]'}`}>{c}</div>
         ))}
       </div>
       <div className="flex-1 flex flex-col rounded-lg border border-[rgba(255,255,255,0.07)] p-3">
@@ -315,7 +315,7 @@ function ChatScreen() {
           {msgs.map((m, i) => (
             <div key={i} className={`flex ${m[0] === 'me' ? 'justify-end' : 'justify-start'}`}>
               <span className={`px-3 py-2 rounded-2xl max-w-[75%] ${
-                m[0] === 'me' ? 'bg-[#4a90d9] text-white' : 'bg-[rgba(255,255,255,0.06)] text-[rgba(255,255,255,0.8)]'
+                m[0] === 'me' ? 'bg-[#4DA3FF] text-white' : 'bg-[rgba(255,255,255,0.06)] text-[rgba(255,255,255,0.8)]'
               }`}>
                 {m[1]}
               </span>
@@ -324,7 +324,7 @@ function ChatScreen() {
         </div>
         <div className="mt-2 flex gap-2 items-center">
           <div className="flex-1 h-8 rounded-full bg-[rgba(255,255,255,0.04)] border border-[rgba(255,255,255,0.08)]" />
-          <div className="w-8 h-8 rounded-full bg-[#4a90d9]" />
+          <div className="w-8 h-8 rounded-full bg-[#4DA3FF]" />
         </div>
       </div>
     </div>
@@ -339,7 +339,7 @@ function MarketScreen() {
         <div className="text-[10px] uppercase tracking-wide text-[rgba(255,255,255,0.4)] mb-3">Monthly units</div>
         <div className="flex items-end gap-1 h-28">
           {bars.map((b, i) => (
-            <div key={i} className="flex-1 rounded-t bg-[rgba(74,144,217,0.7)]" style={{ height: `${b}%` }} />
+            <div key={i} className="flex-1 rounded-t bg-[rgba(77,163,255,0.7)]" style={{ height: `${b}%` }} />
           ))}
         </div>
       </div>
@@ -384,10 +384,10 @@ export function HubDemo() {
                   <button
                     key={a.id}
                     onClick={() => setApp(a.id)}
-                    className="text-left rounded-lg border border-[rgba(255,255,255,0.07)] bg-[rgba(255,255,255,0.02)] p-4 hover:border-[rgba(74,144,217,0.4)] hover:bg-[rgba(74,144,217,0.06)] transition-all"
+                    className="text-left rounded-lg border border-[rgba(255,255,255,0.07)] bg-[rgba(255,255,255,0.02)] p-4 hover:border-[rgba(77,163,255,0.4)] hover:bg-[rgba(77,163,255,0.06)] transition-all"
                   >
-                    <div className="w-9 h-9 rounded-lg bg-[rgba(74,144,217,0.12)] flex items-center justify-center mb-3">
-                      <Icon className="w-4 h-4 text-[#4a90d9]" />
+                    <div className="w-9 h-9 rounded-lg bg-[rgba(77,163,255,0.12)] flex items-center justify-center mb-3">
+                      <Icon className="w-4 h-4 text-[#4DA3FF]" />
                     </div>
                     <div className="text-white mb-0.5">{a.label}</div>
                     <div className="text-[rgba(255,255,255,0.4)] text-[10px]">{a.desc}</div>

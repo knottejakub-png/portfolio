@@ -1,8 +1,9 @@
-import { Outfit } from 'next/font/google'
+import { Outfit, Space_Grotesk } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
-const outfit = Outfit({ subsets: ['latin'], variable: '--font-sans' })
+const outfit = Outfit({ subsets: ['latin', 'latin-ext'], variable: '--font-sans' })
+const display = Space_Grotesk({ subsets: ['latin', 'latin-ext'], variable: '--font-display' })
 
 const siteUrl = 'https://buildary.cz'
 
@@ -71,8 +72,8 @@ const jsonLd = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="cs" className={outfit.variable}>
-      <body className="bg-[#0a0a0a] text-cream">
+    <html lang="cs" className={`${outfit.variable} ${display.variable}`}>
+      <body className="bg-[#070B14] text-[#EAF0FB]">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

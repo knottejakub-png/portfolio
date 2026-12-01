@@ -160,7 +160,7 @@ function PrivacyInner() {
                   onClick={() => setLang(l)}
                   aria-label={l === 'cs' ? 'Čeština' : 'English'}
                   className={`px-2.5 py-1 rounded-full text-[11px] tracking-[0.1em] uppercase transition-colors duration-300 ${
-                    lang === l ? 'bg-[#4a90d9] text-white' : 'text-[rgba(255,255,255,0.5)] hover:text-white'
+                    lang === l ? 'bg-[#4DA3FF] text-white' : 'text-[rgba(255,255,255,0.5)] hover:text-white'
                   }`}
                 >
                   {l === 'cs' ? 'CZ' : 'EN'}
@@ -191,7 +191,7 @@ function PrivacyInner() {
                       <ul className="space-y-2 pl-1">
                         {s.list.map((item, k) => (
                           <li key={k} className="flex gap-3">
-                            <span className="text-[#4a90d9] mt-0.5 shrink-0">—</span>
+                            <span className="text-[#4DA3FF] mt-0.5 shrink-0">—</span>
                             <span>{item}</span>
                           </li>
                         ))}
