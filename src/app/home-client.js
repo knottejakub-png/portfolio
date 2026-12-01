@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight, X, Menu, Linkedin, Instagram } from 'lucide-react';
+import { ArrowUpRight, X, Menu, Linkedin, Instagram, Monitor, Code2, LayoutDashboard, Smartphone, ShoppingCart } from 'lucide-react';
 import { RentalDemo, HubDemo } from './demos';
 import ContactForm from './contact-form';
 import { LangProvider, useLang } from './i18n';
@@ -78,17 +78,18 @@ function TextLink({ href, onClick, children }) {
   );
 }
 
-// Every section shares one layout: a heading column and a content column.
-function Section({ id, title, children }) {
+// Heading on top, content below; alternating tone gives each section a clear edge.
+function Section({ id, title, intro, tone = 'base', children }) {
   return (
-    <section id={id} className={`border-t ${RULE} py-20 md:py-28`}>
-      <div className={`${WRAP} grid lg:grid-cols-[0.75fr_1.6fr] gap-x-16 gap-y-10`}>
+    <section id={id} className={`py-20 md:py-28 ${tone === 'panel' ? 'bg-[#0B1322]' : ''}`}>
+      <div className={WRAP}>
         <Reveal>
-          <h2 className="font-display font-medium tracking-tight leading-[1.1] text-3xl md:text-[2.5rem] text-white lg:sticky lg:top-28">
+          <h2 className="font-display font-medium tracking-[-0.02em] leading-[1.08] text-[2rem] sm:text-4xl md:text-5xl text-white max-w-3xl">
             {title}
           </h2>
+          {intro && <p className={`mt-5 max-w-2xl text-lg leading-relaxed ${MUTED}`}>{intro}</p>}
         </Reveal>
-        <div className="min-w-0">{children}</div>
+        <div className="mt-12 md:mt-14 min-w-0">{children}</div>
       </div>
     </section>
   );
@@ -192,9 +193,11 @@ function Navbar() {
 function Hero() {
   const { t } = useLang();
   const h = t.hero;
+  const apps = t.projects.items;
+  const [app, setApp] = useState(apps[0].preview);
   return (
     <section className="pt-[68px]">
-      <div className={`${WRAP} pt-16 md:pt-28 pb-16 md:pb-24`}>
+      <div className={`${WRAP} pt-16 md:pt-24 pb-20 md:pb-28`}>
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }}>
           <h1 className="font-display font-medium tracking-[-0.03em] leading-[1.02] text-[2.6rem] sm:text-6xl lg:text-[5.25rem] text-white max-w-[15ch]">
             {h.h1a} {h.h1b} <span className="text-[#4DA3FF]">{h.h1c}</span>
@@ -210,12 +213,27 @@ function Hero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.15, ease: 'easeOut' }}
-          className="mt-16 md:mt-24 min-w-0"
+          className="mt-16 md:mt-20 min-w-0"
         >
-          <FitDemo>
-            <RentalDemo />
-          </FitDemo>
-          <p className={`mt-4 text-sm ${MUTED}`}>{h.demoHint}</p>
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 mb-4">
+            <div role="tablist" className={`flex gap-7 border-b ${RULE}`}>
+              {apps.map(a => (
+                <button
+                  key={a.preview}
+                  role="tab"
+                  aria-selected={app === a.preview}
+                  onClick={() => setApp(a.preview)}
+                  className={`-mb-px pb-3 text-[0.95rem] font-medium border-b-2 transition-colors ${
+                    app === a.preview ? 'text-white border-[#4DA3FF]' : `${MUTED} border-transparent hover:text-white`
+                  }`}
+                >
+                  {a.name}
+                </button>
+              ))}
+            </div>
+            <p className={`text-sm ${MUTED}`}>{h.demoHint}</p>
+          </div>
+          <FitDemo>{app === 'hub' ? <HubDemo /> : <RentalDemo />}</FitDemo>
         </motion.div>
       </div>
     </section>
@@ -224,27 +242,37 @@ function Hero() {
 
 /* ───────────────────────── services ───────────────────────── */
 
+const SERVICE_ICONS = [Monitor, Code2, LayoutDashboard, Smartphone, ShoppingCart];
+
 function Services() {
   const { t } = useLang();
   const s = t.services;
   const other = t.build.types[t.build.types.length - 1];
   return (
-    <Section id="services" title={label(s.eyebrow)}>
-      <ul>
-        {s.items.map((it, i) => (
-          <Reveal key={it.num} delay={i * 0.04}>
-            <li className={`grid sm:grid-cols-[0.85fr_1.15fr] gap-x-10 gap-y-2 py-7 border-b ${RULE} ${i === 0 ? `border-t` : ''}`}>
-              <h3 className="font-display text-xl md:text-2xl font-medium text-white">{it.title}</h3>
-              <p className={`leading-relaxed ${MUTED}`}>{it.desc}</p>
+    <Section id="services" tone="panel" title={`${s.h2a} ${s.h2b}`}>
+      <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-12">
+        {s.items.map((it, i) => {
+          const Icon = SERVICE_ICONS[i] || Code2;
+          return (
+            <li key={it.num}>
+              <Reveal delay={i * 0.04}>
+                <Icon className="w-6 h-6 text-[#4DA3FF] mb-5" strokeWidth={1.75} />
+                <h3 className="font-display text-xl font-medium text-white mb-2.5">{it.title}</h3>
+                <p className={`leading-relaxed ${MUTED}`}>{it.desc}</p>
+              </Reveal>
             </li>
+          );
+        })}
+        <li>
+          <Reveal delay={0.2}>
+            <div className={`h-full border-l-2 border-[#4DA3FF] pl-6`}>
+              <h3 className="font-display text-xl font-medium text-white mb-2.5">{other.label}?</h3>
+              <p className={`leading-relaxed ${MUTED} mb-4`}>{other.desc}.</p>
+              <TextLink href="#contact">{t.hero.cta}</TextLink>
+            </div>
           </Reveal>
-        ))}
+        </li>
       </ul>
-      <Reveal>
-        <p className={`mt-8 ${MUTED}`}>
-          {other.label}? <TextLink href="#contact">{other.desc}</TextLink>
-        </p>
-      </Reveal>
     </Section>
   );
 }
@@ -265,25 +293,33 @@ function Projects() {
 
   return (
     <Section id="projects" title={`${p.h2a} ${p.h2b}`}>
-      {p.items.map((it, i) => (
-        <Reveal key={it.id} delay={i * 0.05}>
-          <article className={`py-9 border-b ${RULE} ${i === 0 ? 'border-t' : ''}`}>
-            <div className={`text-sm ${MUTED} mb-3`}>{it.category}</div>
-            <h3 className="font-display text-2xl md:text-[2rem] font-medium tracking-tight text-white mb-4">{it.name}</h3>
-            <p className={`max-w-2xl leading-relaxed ${MUTED}`}>{it.description}</p>
-            <p className="mt-4 text-sm text-[rgba(234,240,251,0.45)]">{it.tech.join(' · ')}</p>
-            <div className="mt-6">
-              <TextLink onClick={() => setActive(it)}>{p.openDemo}</TextLink>
-            </div>
-          </article>
-        </Reveal>
-      ))}
+      <div className="grid lg:grid-cols-2 gap-6">
+        {p.items.map((it, i) => (
+          <Reveal key={it.id} delay={i * 0.06}>
+            <article className={`flex h-full flex-col rounded-xl border ${RULE} bg-[#0B1322] p-7 md:p-9`}>
+              <div className="text-sm text-[#4DA3FF] mb-3">{it.category}</div>
+              <h3 className="font-display text-2xl md:text-[1.9rem] font-medium tracking-tight text-white mb-4">{it.name}</h3>
+              <p className={`leading-relaxed ${MUTED}`}>{it.description}</p>
+              <p className="mt-5 mb-8 text-sm text-[rgba(234,240,251,0.45)]">{it.tech.join(' · ')}</p>
+              <button
+                onClick={() => setActive(it)}
+                className="mt-auto inline-flex items-center justify-center gap-2 self-start rounded-lg border border-[rgba(255,255,255,0.25)] px-5 py-3 text-[0.95rem] font-semibold text-white transition-colors hover:border-[#4DA3FF] hover:text-[#4DA3FF]"
+              >
+                {p.openDemo}
+                <ArrowUpRight className="w-4 h-4" />
+              </button>
+            </article>
+          </Reveal>
+        ))}
+      </div>
 
-      <div className="mt-14 grid sm:grid-cols-3 gap-x-10 gap-y-8">
+      <div className="mt-16 grid sm:grid-cols-3 gap-x-10 gap-y-10">
         {t.testimonials.items.map((r, i) => (
           <Reveal key={r.stat} delay={i * 0.05}>
-            <div className="font-display text-lg font-medium text-white mb-2">{r.stat}</div>
-            <p className={`text-sm leading-relaxed ${MUTED}`}>{r.desc}</p>
+            <div className="border-t-2 border-[#4DA3FF] pt-5">
+              <div className="font-display text-xl md:text-2xl font-medium text-white mb-2.5">{r.stat}</div>
+              <p className={`leading-relaxed ${MUTED}`}>{r.desc}</p>
+            </div>
           </Reveal>
         ))}
       </div>
@@ -307,7 +343,7 @@ function Projects() {
             >
               <div className="flex items-start justify-between gap-4 mb-5">
                 <div>
-                  <div className={`text-sm ${MUTED} mb-1`}>{active.category}</div>
+                  <div className="text-sm text-[#4DA3FF] mb-1">{active.category}</div>
                   <h3 className="font-display text-2xl font-medium text-white">{active.name}</h3>
                 </div>
                 <button onClick={() => setActive(null)} aria-label="Close" className={`p-2 ${MUTED} hover:text-white`}>
@@ -330,16 +366,16 @@ function Process() {
   const { t } = useLang();
   const pr = t.process;
   return (
-    <Section id="process" title={`${pr.h2a} ${pr.h2b}`}>
-      <ol>
+    <Section id="process" tone="panel" title={`${pr.h2a} ${pr.h2b}`}>
+      <ol className="grid md:grid-cols-3 gap-x-12 gap-y-12">
         {pr.steps.map((s, i) => (
-          <Reveal key={s.num} delay={i * 0.04}>
-            <li className={`grid grid-cols-[2.5rem_1fr] sm:grid-cols-[3.5rem_0.8fr_1.2fr] gap-x-6 gap-y-2 py-7 border-b ${RULE} ${i === 0 ? 'border-t' : ''}`}>
-              <span className="font-display text-xl md:text-2xl text-[#4DA3FF]">{i + 1}</span>
-              <h3 className="font-display text-xl md:text-2xl font-medium text-white">{s.title}</h3>
-              <p className={`col-start-2 sm:col-start-3 leading-relaxed ${MUTED}`}>{s.desc}</p>
-            </li>
-          </Reveal>
+          <li key={s.num}>
+            <Reveal delay={i * 0.06}>
+              <div className="font-display text-6xl md:text-7xl font-medium leading-none text-[#4DA3FF] mb-6">{i + 1}</div>
+              <h3 className="font-display text-xl md:text-2xl font-medium text-white mb-3">{s.title}</h3>
+              <p className={`leading-relaxed ${MUTED}`}>{s.desc}</p>
+            </Reveal>
+          </li>
         ))}
       </ol>
     </Section>
@@ -353,19 +389,25 @@ function About() {
   const a = t.about;
   const tech = [...new Set(t.skills.groups.flatMap(g => g.items))];
   return (
-    <Section id="about" title={`${a.h2a} ${a.h2b}`}>
-      <Reveal>
-        <div className="max-w-2xl space-y-5">
-          {a.p.map((para, i) => (
-            <p key={i} className={i === 0 ? 'text-xl md:text-2xl leading-snug text-white' : `leading-relaxed ${MUTED}`}>{para}</p>
-          ))}
-        </div>
-        <div className={`mt-10 pt-7 border-t ${RULE}`}>
-          <div className="text-sm text-white mb-2">{label(t.skills.eyebrow)}</div>
-          <p className={`max-w-2xl leading-relaxed ${MUTED}`}>{tech.join(' · ')}</p>
-        </div>
-      </Reveal>
-    </Section>
+    <section id="about" className="py-20 md:py-28">
+      <div className={WRAP}>
+        <Reveal>
+          <div className="text-sm text-[#4DA3FF] mb-6">{label(a.eyebrow)}</div>
+          <p className="font-display font-medium tracking-[-0.02em] leading-[1.2] text-2xl sm:text-3xl md:text-[2.5rem] text-white max-w-4xl">{a.p[0]}</p>
+        </Reveal>
+        <Reveal delay={0.08}>
+          <div className={`mt-12 grid md:grid-cols-2 gap-x-12 gap-y-6 leading-relaxed ${MUTED}`}>
+            {a.p.slice(1).map((para, i) => (
+              <p key={i}>{para}</p>
+            ))}
+          </div>
+          <div className={`mt-12 pt-7 border-t ${RULE} grid md:grid-cols-[10rem_1fr] gap-x-12 gap-y-2`}>
+            <div className="text-sm text-white">{label(t.skills.eyebrow)}</div>
+            <p className={`leading-relaxed ${MUTED}`}>{tech.join(' · ')}</p>
+          </div>
+        </Reveal>
+      </div>
+    </section>
   );
 }
 
@@ -375,19 +417,27 @@ function Contact() {
   const { t } = useLang();
   const c = t.contact;
   return (
-    <Section id="contact" title={`${c.h2a} ${c.h2b}`}>
-      <Reveal>
-        <p className={`max-w-xl text-lg leading-relaxed ${MUTED} mb-10`}>{c.sub}</p>
-        <div className="max-w-xl">
-          <ContactForm />
-        </div>
-        <p className={`mt-10 ${MUTED}`}>
-          <a href={`mailto:${CONTACT_EMAIL}`} className="text-white underline decoration-[rgba(255,255,255,0.3)] underline-offset-[6px] hover:decoration-[#4DA3FF]">
-            {CONTACT_EMAIL}
-          </a>
-        </p>
-      </Reveal>
-    </Section>
+    <section id="contact" className="pb-20 md:pb-28">
+      <div className={WRAP}>
+        <Reveal>
+          <div className="rounded-2xl bg-[#0E1830] border border-[rgba(77,163,255,0.35)] p-7 sm:p-10 lg:p-14 grid lg:grid-cols-[0.9fr_1.1fr] gap-x-14 gap-y-10">
+            <div>
+              <h2 className="font-display font-medium tracking-[-0.02em] leading-[1.08] text-[2rem] sm:text-4xl md:text-5xl text-white">
+                {c.h2a} {c.h2b}
+              </h2>
+              <p className={`mt-5 max-w-md text-lg leading-relaxed ${MUTED}`}>{c.sub}</p>
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="mt-8 inline-block text-white underline decoration-[rgba(255,255,255,0.3)] underline-offset-[6px] hover:decoration-[#4DA3FF]"
+              >
+                {CONTACT_EMAIL}
+              </a>
+            </div>
+            <ContactForm />
+          </div>
+        </Reveal>
+      </div>
+    </section>
   );
 }
 
