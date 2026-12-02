@@ -1,4 +1,5 @@
 import { HomeClient } from './home-client';
+import { baseOpenGraph, siteUrl } from './seo';
 
 export const metadata = {
   alternates: {
@@ -10,7 +11,11 @@ export const metadata = {
     },
   },
   openGraph: {
-    url: 'https://buildary.cz/',
+    ...baseOpenGraph,
+    title: 'Vývoj aplikací a webů na míru | Buildary',
+    description:
+      'Weby, rezervační systémy a interní aplikace pro malé firmy. Od nápadu po spuštění — dodání v termínu, nezávazná konzultace zdarma.',
+    url: `${siteUrl}/`,
     locale: 'cs_CZ',
   },
 };

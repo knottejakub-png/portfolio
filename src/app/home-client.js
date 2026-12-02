@@ -187,8 +187,10 @@ function Navbar() {
           : 'bg-[rgba(8,8,8,0.4)] backdrop-blur-sm'
       }`}
     >
-      <a href="/" translate="no" className="notranslate text-base md:text-lg tracking-[0.22em] uppercase text-white font-semibold">
-        Build<span className="text-[#4a90d9]">ary</span>
+      <a href="/" translate="no" className="notranslate flex items-center gap-2.5 md:gap-3 text-base md:text-lg tracking-[0.22em] uppercase text-white font-semibold">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.png" alt="" width={32} height={32} className="w-7 h-7 md:w-8 md:h-8" />
+        <span>Build<span className="text-[#4a90d9]">ary</span></span>
       </a>
 
       {/* Desktop menu */}

@@ -1,4 +1,4 @@
-const siteUrl = 'https://buildary.cz';
+import { siteUrl } from './seo';
 
 export default function sitemap() {
   const now = new Date();

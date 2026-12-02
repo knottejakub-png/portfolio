@@ -1,10 +1,9 @@
 import { Outfit } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
+import { baseOpenGraph, ogImage, siteUrl } from './seo'
 
 const outfit = Outfit({ subsets: ['latin'], variable: '--font-sans' })
-
-const siteUrl = 'https://buildary.cz'
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
@@ -17,28 +16,19 @@ export const metadata = {
   authors: [{ name: 'Jakub Knotte' }],
   creator: 'Jakub Knotte',
   openGraph: {
-    type: 'website',
+    ...baseOpenGraph,
     url: siteUrl,
-    siteName: 'Buildary',
     locale: 'cs_CZ',
     title: 'Vývoj aplikací a webů na míru | Buildary',
     description:
       'Weby, rezervační systémy a interní aplikace pro malé firmy. Od nápadu po spuštění — dodání v termínu, nezávazná konzultace zdarma.',
-    images: [
-      {
-        url: '/og.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Buildary — Stavíme aplikace a weby, které fungují.',
-      },
-    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Vývoj aplikací a webů na míru | Buildary',
     description:
       'Weby, rezervační systémy a interní aplikace pro malé firmy. Dodání v termínu, nezávazná konzultace zdarma.',
-    images: ['/og.jpg'],
+    images: [ogImage.url],
   },
   robots: {
     index: true,
@@ -51,7 +41,8 @@ const jsonLd = {
   '@type': 'ProfessionalService',
   name: 'Buildary',
   url: siteUrl,
-  image: `${siteUrl}/og.jpg`,
+  image: `${siteUrl}${ogImage.url}`,
+  logo: `${siteUrl}/icon.png`,
   email: 'buildarycz@gmail.com',
   founder: { '@type': 'Person', name: 'Jakub Knotte' },
   areaServed: { '@type': 'Country', name: 'Česká republika' },
