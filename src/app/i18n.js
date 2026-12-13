@@ -5,22 +5,23 @@ const en = {
   nav: { projects: 'Projects', about: 'About', skills: 'Skills', build: 'Build', contact: 'Contact us', contactShort: 'Contact', startProject: 'Start your project' },
   hero: {
     eyebrow: 'Buildary — Digital product studio',
-    h1a: 'We build apps',
-    h1b: '& webs that',
-    h1c: 'work.',
+    h1a: 'Websites & apps',
+    h1b: 'built for',
+    h1c: 'your business.',
+    promise: 'Price and deadline upfront · see progress as we go · support after launch',
     phrases: [
       { prefix: 'Web', suffix: 'developer.' },
       { prefix: 'Web', suffix: 'builder.' },
       { prefix: 'App', suffix: 'builder.' },
       { prefix: 'Web app', suffix: 'developer.' },
     ],
-    sub: 'A website, app or custom system. We design, build and deploy it for you. From first idea to a product that actually works.',
+    sub: 'Websites, online stores, booking systems, internal tools and mobile apps. We design, build and launch it for you. You know the price before we start.',
     cta: 'Free consultation',
     viewWork: 'View Work',
     getInTouch: 'Get in touch →',
   },
   services: {
-    eyebrow: '001 / What we build',
+    eyebrow: 'What we build',
     h2a: 'From your idea to',
     h2b: 'launched product.',
     items: [
@@ -32,11 +33,11 @@ const en = {
     ],
   },
   projects: {
-    eyebrow: '002 / Projects',
+    eyebrow: 'Projects',
     tagline: 'Building things that work',
     h2a: 'Selected',
     h2b: 'work.',
-    openDemo: 'Open live demo',
+    openDemo: 'View the demo',
     demoCaption: 'Interactive demo — click around to explore. Sample data only; real client data is kept private.',
     items: [
       { id: '01', name: 'Rental Property Manager', category: 'Full-Stack Web App', status: 'Live', preview: 'rental', tech: ['Next.js 14', 'PostgreSQL', 'Tailwind CSS', 'PWA', 'REST API'], description: 'A comprehensive management platform for short-term rental properties. Built for a private client — handles reservations, guest communication, cleaning schedules, invoicing, and reporting across multiple properties.' },
@@ -44,12 +45,14 @@ const en = {
     ],
   },
   process: {
-    eyebrow: '/ How it works',
+    eyebrow: 'How it works',
     h2a: 'Simple',
     h2b: 'process.',
+    priceQ: 'How much will it cost?',
+    priceA: "Every project is different, so we don't guess. After a free consultation we send you a fixed price and a deadline. No surprises on the invoice.",
     steps: [
       { num: '01', title: 'Tell us what you need', desc: 'Fill in the project brief — what you want to build, what features matter, and how to reach you. No tech knowledge needed.' },
-      { num: '02', title: 'We agree on a plan', desc: "We'll come back with a clear plan and timeline. You decide if you want to move forward — no commitment at this stage." },
+      { num: '02', title: 'Price and deadline upfront', desc: "We send you a plan: what we'll build, for how much and by when. The price is in writing and it holds. You decide whether to go ahead, with no commitment at this stage." },
       { num: '03', title: 'We build and launch', desc: "We build your product, keep you updated along the way, and deploy it when it's ready. You get something real that works." },
     ],
   },
@@ -64,7 +67,7 @@ const en = {
     ],
   },
   about: {
-    eyebrow: '003 / About us',
+    eyebrow: 'About us',
     h2a: 'Who we',
     h2b: 'are.',
     p: [
@@ -74,7 +77,7 @@ const en = {
     ],
   },
   skills: {
-    eyebrow: '004 / Skills',
+    eyebrow: 'Skills',
     h2a: 'Tech we',
     h2b: 'work with.',
     intro: 'Our stack is built around the modern JavaScript ecosystem — proven, battle-tested tools that let us ship fast and build products that scale. Next.js and React are at the core of everything we make.',
@@ -86,7 +89,7 @@ const en = {
     ],
   },
   contact: {
-    eyebrow: '005 / Contact us',
+    eyebrow: 'Contact us',
     h2a: "Let's work",
     h2b: 'together.',
     sub: "Tell us what you'd like to build and we'll get back to you with a plan. No commitment — just a starting point.",
@@ -99,7 +102,7 @@ const en = {
     source: 'How did you hear about us? (optional)',
     sourceOptions: ['Google', 'Referral', 'LinkedIn', 'Instagram / TikTok', 'Facebook', 'Other'],
     message: "Tell us what you'd like to build…",
-    send: 'Send message',
+    send: 'Send request',
     sending: 'Sending…',
     success: "Thanks! Your message is on its way — we'll get back to you soon.",
     error: 'Something went wrong. Please try again.',
@@ -148,22 +151,23 @@ const cs = {
   nav: { projects: 'Projekty', about: 'O nás', skills: 'Technologie', build: 'Sestavit', contact: 'Napište nám', contactShort: 'Kontakt', startProject: 'Začít projekt' },
   hero: {
     eyebrow: 'Buildary — Digitální produktové studio',
-    h1a: 'Stavíme aplikace',
-    h1b: 'a weby, které',
-    h1c: 'fungují.',
+    h1a: 'Weby a aplikace',
+    h1b: 'na míru pro',
+    h1c: 'firmy a podnikatele.',
+    promise: 'Cena a termín předem · průběžně vidíte postup · podpora po spuštění',
     phrases: [
       { prefix: 'Tvoříme', suffix: 'weby.' },
       { prefix: 'Tvoříme', suffix: 'aplikace.' },
       { prefix: 'Tvoříme', suffix: 'e-shopy.' },
       { prefix: 'Tvoříme', suffix: 'nástroje.' },
     ],
-    sub: 'Web, aplikace nebo systém na míru. Navrhneme, postavíme a nasadíme to za vás. Od prvního nápadu po funkční produkt, který reálně používáte.',
+    sub: 'Weby, e-shopy, rezervační systémy, interní systémy i aplikace do mobilu. Navrhneme, postavíme a spustíme to za vás. Cenu znáte dřív, než začneme.',
     cta: 'Nezávazná konzultace',
     viewWork: 'Naše práce',
     getInTouch: 'Napsat nám →',
   },
   services: {
-    eyebrow: '001 / Co stavíme',
+    eyebrow: 'Co stavíme',
     h2a: 'Z vašeho nápadu',
     h2b: 'hotový produkt.',
     items: [
@@ -175,11 +179,11 @@ const cs = {
     ],
   },
   projects: {
-    eyebrow: '002 / Projekty',
+    eyebrow: 'Projekty',
     tagline: 'Děláme věci, co fungují',
     h2a: 'Vybraná',
     h2b: 'práce.',
-    openDemo: 'Spustit živé demo',
+    openDemo: 'Prohlédnout ukázku',
     demoCaption: 'Interaktivní demo — klidně si ho proklikejte. Jen ukázková data; reálná klientská data zůstávají soukromá.',
     items: [
       { id: '01', name: 'Správa pronájmů', category: 'Full-Stack webová aplikace', status: 'Běží', preview: 'rental', tech: ['Next.js 14', 'PostgreSQL', 'Tailwind CSS', 'PWA', 'REST API'], description: 'Komplexní platforma pro správu krátkodobých pronájmů. Vytvořeno pro soukromého klienta — řeší rezervace, komunikaci s hosty, úklidové harmonogramy, fakturaci a reporting napříč více nemovitostmi.' },
@@ -187,12 +191,14 @@ const cs = {
     ],
   },
   process: {
-    eyebrow: '/ Jak to funguje',
+    eyebrow: 'Jak to funguje',
     h2a: 'Jednoduchý',
     h2b: 'proces.',
+    priceQ: 'Kolik to bude stát?',
+    priceA: 'Každý projekt je jiný, proto cenu neříkáme od oka. Po nezávazné konzultaci vám pošleme pevnou cenu a termín. Žádné překvapení na faktuře.',
     steps: [
       { num: '01', title: 'Řeknete nám, co potřebujete', desc: 'Vyplníte zadání projektu — co chcete postavit, na jakých funkcích záleží a jak vás kontaktovat. Žádné technické znalosti netřeba.' },
-      { num: '02', title: 'Domluvíme se na plánu', desc: 'Vrátíme se k vám s jasným plánem a termínem. Vy se rozhodnete, jestli do toho jdeme — v této fázi bez závazků.' },
+      { num: '02', title: 'Cena a termín předem', desc: 'Pošleme vám plán: co postavíme, za kolik a do kdy. Cenu dostanete písemně a pak platí. Vy se rozhodnete, jestli do toho jdeme, v této fázi bez závazků.' },
       { num: '03', title: 'Postavíme a spustíme', desc: 'Postavíme váš produkt, průběžně vás informujeme a nasadíme ho, jakmile je hotový. Dostanete něco reálného, co funguje.' },
     ],
   },
@@ -207,7 +213,7 @@ const cs = {
     ],
   },
   about: {
-    eyebrow: '003 / O nás',
+    eyebrow: 'O nás',
     h2a: 'Kdo',
     h2b: 'jsme.',
     p: [
@@ -217,7 +223,7 @@ const cs = {
     ],
   },
   skills: {
-    eyebrow: '004 / Technologie',
+    eyebrow: 'Technologie',
     h2a: 'S čím',
     h2b: 'pracujeme.',
     intro: 'Náš stack stojí na moderním JavaScript ekosystému — ověřené, prověřené nástroje, které nám umožňují dodávat rychle a stavět produkty, které škálují. Next.js a React jsou jádrem všeho, co děláme.',
@@ -229,7 +235,7 @@ const cs = {
     ],
   },
   contact: {
-    eyebrow: '005 / Kontakt',
+    eyebrow: 'Kontakt',
     h2a: 'Pojďme do toho',
     h2b: 'spolu.',
     sub: 'Napište nám, co byste chtěli postavit, a ozveme se vám s plánem. Žádný závazek — jen první krok.',
@@ -242,7 +248,7 @@ const cs = {
     source: 'Jak jste se o nás dozvěděli? (nepovinné)',
     sourceOptions: ['Google', 'Doporučení', 'LinkedIn', 'Instagram / TikTok', 'Facebook', 'Jiné'],
     message: 'Napište, co byste chtěli postavit…',
-    send: 'Odeslat zprávu',
+    send: 'Odeslat poptávku',
     sending: 'Odesílám…',
     success: 'Díky! Vaše zpráva je na cestě — brzy se vám ozveme.',
     error: 'Něco se pokazilo. Zkuste to prosím znovu.',

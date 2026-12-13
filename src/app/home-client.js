@@ -152,7 +152,6 @@ function Navbar() {
   const links = [
     { href: '#projects', label: t.nav.projects },
     { href: '#about', label: t.nav.about },
-    { href: '#skills', label: t.nav.skills },
   ];
 
   const LangToggle = ({ className = '' }) => (
@@ -334,19 +333,11 @@ function HeroMockup() {
 
 function Hero() {
   const { t } = useLang();
-  const phrases = t.hero.phrases;
-  const [phraseIndex, setPhraseIndex] = useState(0);
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], [0, 140]);
   const opacity = useTransform(scrollYProgress, [0, 0.85], [1, 0]);
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setPhraseIndex(i => (i + 1) % phrases.length);
-    }, 2400);
-    return () => clearInterval(interval);
-  }, []);
 
   return (
     <section ref={heroRef} className="min-h-screen flex flex-col justify-center px-8 md:px-20 relative overflow-hidden">
@@ -366,43 +357,19 @@ function Hero() {
             {t.hero.h1b} <span className="text-shimmer">{t.hero.h1c}</span>
           </motion.h1>
 
-          <motion.div
+          <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7, duration: 0.8 }}
-            className="text-xl md:text-2xl font-light mb-6 h-[1.4em] flex items-baseline gap-2"
+            transition={{ delay: 0.5, duration: 0.8 }}
+            className="text-sm md:text-base tracking-wide text-[#4a90d9] mb-6"
           >
-            <span className="text-[rgba(255,255,255,0.45)]">→</span>
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={phraseIndex + '-pre'}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.35 }}
-                className="text-[rgba(255,255,255,0.62)]"
-              >
-                {phrases[phraseIndex].prefix}
-              </motion.span>
-            </AnimatePresence>
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={phraseIndex + '-suf'}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.35, delay: 0.05 }}
-                className="text-[#4a90d9]"
-              >
-                {phrases[phraseIndex].suffix}
-              </motion.span>
-            </AnimatePresence>
-          </motion.div>
+            {t.hero.promise}
+          </motion.p>
 
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 1, duration: 0.8 }}
+            transition={{ delay: 0.6, duration: 0.8 }}
             className="text-base md:text-lg text-[rgba(255,255,255,0.62)] max-w-md leading-relaxed font-light"
           >
             {t.hero.sub}
@@ -411,7 +378,7 @@ function Hero() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 1.3, duration: 0.8 }}
+            transition={{ delay: 0.7, duration: 0.8 }}
             className="mt-10 flex flex-col sm:flex-row gap-6 sm:items-center"
           >
             <motion.a
@@ -437,12 +404,6 @@ function Hero() {
                 className="text-xs tracking-[0.2em] uppercase text-[rgba(255,255,255,0.6)] hover:text-white transition-colors duration-300"
               >
                 {t.hero.viewWork}
-              </a>
-              <a
-                href="#contact"
-                className="text-xs tracking-[0.2em] uppercase text-[rgba(255,255,255,0.52)] hover:text-[rgba(255,255,255,0.8)] transition-colors duration-300"
-              >
-                {t.hero.getInTouch}
               </a>
             </div>
           </motion.div>
@@ -494,7 +455,6 @@ const services = [
 
 function Services() {
   const { t } = useLang();
-  const [active, setActive] = useState(null);
 
   return (
     <section id="services" className="py-32 px-8 md:px-20 relative bg-[rgba(255,255,255,0.02)] border-t border-[rgba(255,255,255,0.04)]">
@@ -514,43 +474,13 @@ function Services() {
         <div className="space-y-0">
           {t.services.items.map((s, i) => (
             <FadeIn key={s.num} delay={i * 0.07}>
-              <motion.div
-                className="border-t border-[rgba(255,255,255,0.07)] cursor-pointer group overflow-hidden"
-                onClick={() => setActive(active === i ? null : i)}
-              >
-                <div className="flex items-center justify-between py-6 md:py-8">
-                  <div className="flex items-baseline gap-6 md:gap-10">
-                    <span className="text-xs tracking-[0.25em] text-[rgba(74,144,217,0.45)] w-6 shrink-0">{s.num}</span>
-                    <motion.h3
-                      className="text-2xl md:text-4xl font-light text-[rgba(255,255,255,0.68)] group-hover:text-white transition-colors duration-300"
-                    >
-                      {s.title}
-                    </motion.h3>
-                  </div>
-                  <motion.span
-                    animate={{ rotate: active === i ? 45 : 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="text-[rgba(74,144,217,0.6)] text-2xl font-light ml-4 shrink-0"
-                  >
-                    +
-                  </motion.span>
+              <div className="border-t border-[rgba(255,255,255,0.07)] grid md:grid-cols-[1fr_1.1fr] gap-3 md:gap-12 py-7 md:py-9 items-baseline">
+                <div className="flex items-baseline gap-6 md:gap-10">
+                  <span className="text-xs tracking-[0.25em] text-[rgba(74,144,217,0.45)] w-6 shrink-0">{s.num}</span>
+                  <h3 className="text-2xl md:text-3xl font-light text-white">{s.title}</h3>
                 </div>
-
-                <AnimatePresence>
-                  {active === i && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
-                    >
-                      <p className="text-[rgba(255,255,255,0.55)] font-light leading-relaxed pb-8 pl-12 md:pl-16 max-w-2xl">
-                        {s.desc}
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
+                <p className="text-[rgba(255,255,255,0.6)] font-light leading-relaxed pl-12 md:pl-0">{s.desc}</p>
+              </div>
             </FadeIn>
           ))}
           <div className="border-t border-[rgba(255,255,255,0.07)]" />
@@ -629,9 +559,6 @@ function TiltCard({ p, onOpen }) {
           </span>
           <h3 className="text-2xl md:text-3xl font-light">{p.name}</h3>
         </div>
-        <span className="text-xs tracking-[0.15em] uppercase text-[rgba(255,255,255,0.4)] border border-[rgba(255,255,255,0.06)] px-3 py-1 mt-1">
-          {p.status}
-        </span>
       </div>
       <p className="text-[rgba(255,255,255,0.6)] font-light leading-relaxed mb-8 max-w-2xl">
         {p.description}
@@ -935,6 +862,15 @@ function Process() {
           ))}
           <div className="border-t border-[rgba(255,255,255,0.07)]" />
         </div>
+        <FadeIn delay={0.2}>
+          <div className="mt-16 grid md:grid-cols-[80px_1fr] gap-6 md:gap-12">
+            <span />
+            <div className="max-w-xl">
+              <h3 className="text-xl md:text-2xl font-light mb-3 text-[#4a90d9]">{t.process.priceQ}</h3>
+              <p className="text-[rgba(255,255,255,0.62)] font-light leading-relaxed">{t.process.priceA}</p>
+            </div>
+          </div>
+        </FadeIn>
       </div>
     </section>
   );
@@ -1143,9 +1079,7 @@ export function HomeClient({ lang = 'cs' }) {
         <Services />
         <Process />
         <Projects />
-        <Testimonials />
         <About />
-        <Skills />
         <Contact />
         <Footer />
       </motion.div>
