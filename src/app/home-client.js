@@ -639,6 +639,45 @@ function Projects() {
   );
 }
 
+function FaqList({ items }) {
+  const [open, setOpen] = useState(0);
+  return (
+    <div className="border-t border-[rgba(255,255,255,0.1)]">
+      {items.map((f, i) => {
+        const isOpen = open === i;
+        return (
+          <div key={f.q} className="border-b border-[rgba(255,255,255,0.1)]">
+            <h4>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setOpen(isOpen ? -1 : i)}
+                className="w-full flex items-center justify-between gap-6 py-5 text-left text-lg font-semibold text-white hover:text-[#4a90d9] transition-colors"
+              >
+                {f.q}
+                <ChevronDown className={`w-5 h-5 shrink-0 text-[#4a90d9] transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
+              </button>
+            </h4>
+            <AnimatePresence initial={false}>
+              {isOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                  className="overflow-hidden"
+                >
+                  <p className="pb-5 pr-10 text-[rgba(255,255,255,0.74)] leading-relaxed">{f.a}</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function Skills() {
   const { t } = useLang();
   return (
@@ -850,9 +889,9 @@ function Process() {
         <FadeIn delay={0.2}>
           <div className="mt-16 grid md:grid-cols-[80px_1fr] gap-6 md:gap-12">
             <span />
-            <div className="max-w-xl">
-              <h3 className="text-xl md:text-2xl font-semibold tracking-[-0.01em] mb-3 text-[#4a90d9]">{t.process.priceQ}</h3>
-              <p className="text-[rgba(255,255,255,0.74)] leading-relaxed">{t.process.priceA}</p>
+            <div className="max-w-2xl">
+              <h3 className="text-2xl md:text-3xl font-semibold tracking-[-0.015em] mb-6">{t.process.faqTitle}</h3>
+              <FaqList items={t.process.faq} />
             </div>
           </div>
         </FadeIn>

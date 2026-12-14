@@ -48,6 +48,14 @@ const en = {
     eyebrow: 'How it works',
     h2a: 'Simple',
     h2b: 'process.',
+    faqTitle: 'Common questions',
+    faq: [
+      { q: 'How much will it cost?', a: "Every project is different, so we tell you the price at the free consultation or right after it, once we know what you need. No surprises on the invoice." },
+      { q: 'How long does it take?', a: 'It depends on the scope. You get the launch date in the plan before any work starts.' },
+      { q: 'Do I need to understand the tech?', a: "No. Just describe how you work today and what slows you down. We handle the design, development and launch." },
+      { q: 'What if I want to change something during the work?', a: "We talk it through and tell you how it affects the price and deadline before we start on it." },
+      { q: 'Will you look after it after launch?', a: "Yes. We show you how to use it, fix anything that comes up, and agree on further development." },
+    ],
     priceQ: 'How much will it cost?',
     priceA: "Every project is different, so we don't guess. After a free consultation we send you a fixed price and a deadline. No surprises on the invoice.",
     steps: [
@@ -194,6 +202,14 @@ const cs = {
     eyebrow: 'Jak to funguje',
     h2a: 'Jednoduchý',
     h2b: 'proces.',
+    faqTitle: 'Časté otázky',
+    faq: [
+      { q: 'Kolik to bude stát?', a: 'Každý projekt je jiný, proto vám cenu řekneme na nezávazné konzultaci nebo hned po ní, až víme, co přesně potřebujete. Žádné překvapení na faktuře.' },
+      { q: 'Jak dlouho to trvá?', a: 'Záleží na rozsahu. Termín spuštění dostanete v plánu ještě před začátkem práce.' },
+      { q: 'Musím rozumět technice?', a: 'Ne. Stačí popsat, jak dnes pracujete a co vás zdržuje. Návrh, vývoj i spuštění zařídíme my.' },
+      { q: 'Co když budu chtít během práce něco změnit?', a: 'Změnu probereme a dopad na cenu a termín vám řekneme dřív, než na ní začneme pracovat.' },
+      { q: 'Postaráte se o web i po spuštění?', a: 'Ano. Zaučíme vás, opravíme, co by se objevilo, a domluvíme se na dalším rozvoji.' },
+    ],
     priceQ: 'Kolik to bude stát?',
     priceA: 'Každý projekt je jiný, proto cenu neříkáme od oka. Po nezávazné konzultaci vám pošleme pevnou cenu a termín. Žádné překvapení na faktuře.',
     steps: [
