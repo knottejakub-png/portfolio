@@ -10,18 +10,21 @@
 
 html {
   scroll-behavior: smooth;
-  background: #080808;
+  background: #070d18;
 }
 
 body {
-  background: #080808;
+  background: #070d18;
   color: #ffffff;
   font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
 /* scroll-craft taste floor: readable wrapping */
 h1, h2, h3 {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
   text-wrap: balance;
 }
 p {
@@ -48,7 +51,7 @@ body::after {
 }
 
 ::-webkit-scrollbar-track {
-  background: #080808;
+  background: #070d18;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -62,10 +65,9 @@ body::after {
 
 .nav-link {
   position: relative;
-  color: rgba(255, 255, 255, 0.4);
-  font-size: 0.75rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.95rem;
+  font-weight: 500;
   transition: color 0.3s ease;
 }
 
@@ -98,23 +100,11 @@ body::after {
 .project-card:hover {
   border-color: rgba(74, 144, 217, 0.25);
   background: rgba(74, 144, 217, 0.03);
-  transform: translateY(-4px);
-  box-shadow: 0 12px 40px -12px rgba(74, 144, 217, 0.2);
+  transform: translateY(-2px);
 }
 
 .text-shimmer {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.18) 0%,
-    #4a90d9 50%,
-    rgba(255, 255, 255, 0.18) 100%
-  );
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  animation: textshimmer 6s linear infinite;
+  color: #4a90d9;
 }
 
 @keyframes textshimmer {
@@ -129,9 +119,8 @@ body::after {
   color: rgba(255, 255, 255, 0.7);
   padding: 6px 16px;
   border-radius: 999px;
-  font-size: 0.78rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.82rem;
+  font-weight: 500;
   transition: all 0.3s ease;
 }
 
